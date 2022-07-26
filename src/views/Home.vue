@@ -219,51 +219,12 @@
               </b-row>
             </div>
           </b-tab>
-          <!-- <b-tab>
-            <template
-              #title
-            >
-              <feather-icon
-                icon="ArchiveIcon"
-                size="21"
-                class="text-danger mr-1"
-              />
-              <span>Paketler</span>
-            </template>
-            <div
-              class="ml-1 mt-1 mr-1"
-            >
-              <b-row>
-                <b-col
-                  class="pr-0 pl-0 pb-0"
-                  cols="4"
-                  md="2"
-                >
-                  <div class="demo-inline-spacing">
-                    <b-button
-                      id="masaId"
-                      v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-                      variant="outline-secondary"
-                      block
-                      class="mt-0 mr-0 btn-block m-1"
-                    >
-                      <b-row>
-                        <b-col cols="12">
-                          YENİ PAKET
-                        </b-col>
-                      </b-row>
-                    </b-button>
-                  </div>
-                </b-col>
-              </b-row>
-            </div>
-          </b-tab> -->
         </b-tabs>
       </div>
       <b-row class="border-top mt-2">
         <b-col
           cols="8"
-          class="text-right pt-1 pb-1"
+          class="text-right pr-0 pt-1 pb-1"
         >
           Adisyon Toplamı:
         </b-col>
@@ -271,7 +232,10 @@
           cols="3"
           class="text-danger pt-1 pb-1"
         >
-          500 ₺
+          {{ Number(adisyontoplam).toLocaleString('tr-TR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }) }} TL
         </b-col>
       </b-row>
     </div>
@@ -322,12 +286,37 @@
         </b-row>
       </div>
     </b-modal>
+    <b-modal
+      id="kisisor"
+      ok-only
+      ok-title="Tamam"
+      modal-class="modal-primary"
+      centered
+      size="sm"
+      title="Kişi Sayısı"
+      @ok="adsAc(masaId)"
+    >
+      <div
+        class=""
+      >
+        <b-row>
+          <b-col cols="12">
+            <b-form-input
+              id="kSayi"
+              v-model="kisisayisi"
+              placeholder="Kişi Sayısı"
+              class="border-primary"
+            />
+          </b-col>
+        </b-row>
+      </div>
+    </b-modal>
   </div>
 </template>
 
 <script>
 import {
-  BCard, BImg, BRow, BCol, BButton, VBModal, BAvatar, BDropdown, BDropdownItem, BTabs, BTab,
+  BCard, BImg, BRow, BCol, BButton, VBModal, BAvatar, BDropdown, BDropdownItem, BTabs, BTab, BFormInput,
 } from 'bootstrap-vue'
 // import * as auth from '@/utils/auth'
 import * as adisyonApi from '@/api/adisyon'
@@ -347,6 +336,7 @@ export default {
     BDropdownItem,
     BTabs,
     BTab,
+    BFormInput,
   },
   directives: {
     Ripple,
@@ -364,6 +354,9 @@ export default {
       masaadistop: 0,
       masabilgi: [],
       getCariId: [],
+      adisyontoplam: 0,
+      kisisayisi: 1,
+      masaId: 0,
     }
   },
   computed: {
@@ -382,7 +375,7 @@ export default {
     this.MekanListesi()
     this.MasaListesi()
 
-    this.getCariId = this.kullaniciCari().Id
+    // this.getCariId = this.kullaniciCari().Id
   },
   methods: {
     ...mapGetters({
@@ -390,6 +383,7 @@ export default {
       kullaniciAdi: 'auth/GET_KULLANICIADI',
       kullaniciSube: 'auth/GET_KULLANICISUBE',
       kullaniciCari: 'auth/GET_KULLANICISUBECARI',
+      restoSetKisiSayisi: 'auth/GET_RESTOSETKISISAYISISORAKTIF',
     }),
     ...mapActions({
       login: 'auth/action_login',
@@ -404,8 +398,10 @@ export default {
       await adisyonApi.getMasaListesi(this.kullaniciSube()).then(masalist => {
         this.masalst = masalist.deger
         this.masalistesi = this.masalst
-        console.log(this.masalistesi)
-        // this.yenile()
+        this.masalistesi.forEach(element => {
+          this.adisyontoplam += element.MasaTutar
+        })
+        this.yenile()
         this.dolusayitum = this.masalst.filter(m => m.Durum === 'DOLU')
       })
     },
@@ -419,7 +415,7 @@ export default {
       // eslint-disable-next-line no-unused-expressions
       setTimeout(() => {
         this.MasaListesi()
-      }, 5000)
+      }, 10000)
     },
     async masaDetay(masaIdb) {
       await adisyonApi.getMasaAdisyon(masaIdb).then(masadet => {
@@ -450,23 +446,44 @@ export default {
           })
             .then(value => {
               if (value) {
-                adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.getCariId, this.kullaniciId(), 1).then(() => {
-                  this.MasaListesi()
-                })
-                this.$toast({
-                  component: ToastificationContent,
-                  props: {
-                    title: 'Adisyon Açma',
-                    text: 'Adisyon Açıldı.',
-                    icon: 'CheckIcon',
-                    variant: 'success',
-                  },
-                })
+                this.masaId = masaIdb
+                console.log(this.restoSetKisiSayisi())
+                debugger
+                if (this.restoSetKisiSayisi() === '0') {
+                  this.$bvModal.show('kisisor')
+                } else {
+                  adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(() => {
+                    this.$toast({
+                      component: ToastificationContent,
+                      props: {
+                        title: 'Adisyon Açma',
+                        text: 'Adisyon Açıldı.',
+                        icon: 'CheckIcon',
+                        variant: 'success',
+                      },
+                    })
+                    this.MasaListesi()
+                  })
+                }
               }
             })
         } else {
           this.$bvModal.show('modal-adisyonsec')
         }
+      })
+    },
+    adsAc(masaIdb) {
+      adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), this.kisisayisi).then(() => {
+        this.$toast({
+          component: ToastificationContent,
+          props: {
+            title: 'Adisyon Açma',
+            text: 'Adisyon Açıldı.',
+            icon: 'CheckIcon',
+            variant: 'success',
+          },
+        })
+        this.MasaListesi()
       })
     },
     setAdisyonId(masaIdb, adisyonId) {

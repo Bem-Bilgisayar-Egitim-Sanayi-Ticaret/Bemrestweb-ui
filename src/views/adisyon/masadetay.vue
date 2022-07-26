@@ -188,38 +188,6 @@
           </b-col>
         </b-row>
         <!-- Kategori Bilgileri / Ürün Gezgini  -->
-        <!-- <b-row
-          cols="12"
-          class="pt-1"
-        >
-          <b-col
-            cols="4"
-            md="3"
-            class="mb-1 border-right"
-          >
-            <b-button
-              v-ripple.400="'rgba(255, 255, 255, 0.15)'"
-              variant="warning"
-              size="sm"
-              class="btn-icon rounded-circle mr-1"
-            >
-              <feather-icon icon="HomeIcon" />
-            </b-button>
-            <b-button
-              v-ripple.400="'rgba(255, 255, 255, 0.15)'"
-              variant="primary"
-              size="sm"
-              class="btn-icon rounded-circle"
-            >
-              <feather-icon icon="ArrowUpIcon" />
-            </b-button>
-          </b-col>
-          <b-col cols="8">
-            <h6 class="text-left">
-              Ürün Kategorileri
-            </h6>
-          </b-col>
-        </b-row> -->
         <b-row
           cols="12"
           class="pb-1"
@@ -705,9 +673,11 @@ export default {
     async AdisyonGetir() {
       await adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(reqa => {
         this.adisyondet = reqa.deger
-        this.adisyondet.forEach(element => {
-          this.toplamadisyon += element.satirTutar
-        })
+        if (this.adisyondet.length > 0) {
+          this.adisyondet.forEach(element => {
+            this.toplamadisyon += element.satirTutar
+          })
+        }
       })
     },
     urunDetay(addet) {

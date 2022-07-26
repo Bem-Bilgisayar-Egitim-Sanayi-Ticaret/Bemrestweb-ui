@@ -258,6 +258,7 @@ export default {
             resolve(false)
             return
           }
+          console.log(res.deger)
           const tokenType = 'Bearer'
           const token = (`${tokenType} ${res.deger.token}`)
           commit('SET_TOKEN', token)
@@ -284,7 +285,7 @@ export default {
           commit('SET_KULLANICIISKONTOYAPAR', res.deger.IskontoYapar)
           commit('SET_KULLANICIDINLEYICI', res.deger.Dinleyici)
           commit('SET_KULLANICIPAKET', res.deger.Paket)
-          commit('SET_KULLANICISUBECARI', res.deger.SubeCari)
+          commit('SET_KULLANICISUBECARI', res.deger.SubeCari.Id)
           commit('SET_KULLANICISECILIDIL', res.deger.SeciliDil)
 
           loginApi.getRestoSettings().then(req => {
