@@ -50,7 +50,7 @@
       </b-row>
     </b-card>
     <div
-      style="height:2000px; background-color:white;"
+      style="background-color:white;"
     >
       <!-- tabs deneme  -->
       <div class="ml-1 mr-1">
@@ -143,14 +143,13 @@
             v-for="(mas,i3) in mekanlistesi"
             :key="i3"
             @click="getMekanBilgi(mas.Id)"
+            @click.stop
           >
             <template #title>
               <feather-icon
                 icon="CoffeeIcon"
                 size="21"
                 class="text-warning mr-1"
-                badge-classes="badge-warning mr-1"
-                :badge="dolusayi.length"
               />
               <span> {{ mas.Ad }} </span>
             </template>
@@ -159,7 +158,7 @@
             >
               <b-row>
                 <b-col
-                  v-for="(ma,i2) in masalistesi"
+                  v-for="(ma,i2) in masalst"
                   :key="i2"
                   class="pr-0 pl-0 pb-0 border-bottom border-left"
                   cols="4"
@@ -168,7 +167,7 @@
                   <div class="demo-inline-spacing">
                     <b-button
                       id="masaId"
-                      v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+                      v-ripple.400="'rgba(40, 199, 111, 0.15)'"
                       block
                       :variant="statusVariant(ma.Durum)"
                       class="mt-0 mr-0 btn-block m-1"
@@ -261,37 +260,59 @@
           </b-tab> -->
         </b-tabs>
       </div>
+      <b-row class="border-top mt-2">
+        <b-col
+          cols="8"
+          class="text-right pt-1 pb-1"
+        >
+          Adisyon Toplamı:
+        </b-col>
+        <b-col
+          cols="3"
+          class="text-danger pt-1 pb-1"
+        >
+          500 ₺
+        </b-col>
+      </b-row>
     </div>
     <b-modal
       id="modal-adisyonsec"
       ok-only
-      ok-title="Accept"
+      ok-title="Tamam"
       modal-class="modal-primary"
       centered
-      title="Primary Modal"
+      title="Masa Adisyonları"
     >
       <div
-        class="ml-1 mt-1 mr-1"
+        class=""
       >
         <b-row>
           <b-col
             v-for="(adde,i2) in masaadistop"
             :key="i2"
-            class="pr-0 pl-0 pb-0"
-            cols="4"
-            md="4"
+            class=""
+            cols="12"
+            md="12"
           >
-            <div class="demo-inline-spacing">
+            <div>
               <b-button
                 v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-                variant="outline-primary"
-                block
-                class="btn-block m-1"
+                variant="outline-secondary"
+                class="btn-block mb-1"
                 @click="setAdisyonId(adde.MasaId, adde.Id)"
               >
                 <b-row>
-                  <b-col cols="12">
-                    <b-row> Adisyon Id: {{ adde.Id }} </b-row>
+                  <b-col
+                    cols="1"
+                    class="mr-2"
+                  > <br>
+                    <feather-icon
+                      icon="ExternalLinkIcon"
+                      class="mr-50"
+                    />
+                  </b-col>
+                  <b-col cols="10">
+                    <b-row> Adisyon Id: {{ adde.Id }} </b-row> <br>
                     <b-row> Masa Adı: {{ adde.MasaAdi }} </b-row>
                   </b-col>
                 </b-row>
@@ -312,6 +333,7 @@ import {
 import * as adisyonApi from '@/api/adisyon'
 import { mapActions, mapGetters } from 'vuex'
 import Ripple from 'vue-ripple-directive'
+import ToastificationContent from '@core/components/toastification/ToastificationContent.vue'
 
 export default {
   components: {
@@ -340,13 +362,15 @@ export default {
       dolusayi: 0,
       dolusayitum: 0,
       masaadistop: 0,
+      masabilgi: [],
+      getCariId: [],
     }
   },
   computed: {
     statusVariant() {
       const statusColor = {
-        BOŞ: 'outline-cyan',
-        DOLU: 'outline-cyan',
+        BOŞ: 'flat-success',
+        DOLU: 'flat-danger',
       }
       return Durum => statusColor[Durum]
     },
@@ -357,12 +381,15 @@ export default {
   mounted() {
     this.MekanListesi()
     this.MasaListesi()
+
+    this.getCariId = this.kullaniciCari().Id
   },
   methods: {
     ...mapGetters({
       kullaniciId: 'auth/GET_KULLANICIID',
       kullaniciAdi: 'auth/GET_KULLANICIADI',
       kullaniciSube: 'auth/GET_KULLANICISUBE',
+      kullaniciCari: 'auth/GET_KULLANICISUBECARI',
     }),
     ...mapActions({
       login: 'auth/action_login',
@@ -377,25 +404,66 @@ export default {
       await adisyonApi.getMasaListesi(this.kullaniciSube()).then(masalist => {
         this.masalst = masalist.deger
         this.masalistesi = this.masalst
-        this.dolusayitum = this.masalistesi.filter(m => m.Durum === 'DOLU')
         console.log(this.masalistesi)
+        // this.yenile()
+        this.dolusayitum = this.masalst.filter(m => m.Durum === 'DOLU')
       })
     },
     async getMekanBilgi(mekanId) {
       await adisyonApi.getMasaListesi(this.kullaniciSube()).then(secilimasalst => {
-        this.masalistesi = secilimasalst.deger.filter(a => a.MekanId === mekanId)
-        this.dolusayi = this.masalistesi.filter(m => m.Durum === 'DOLU')
+        this.masalst = secilimasalst.deger.filter(a => a.MekanId === mekanId)
+        this.dolusayi = this.masalistesi.filter(m => m.Durum === 'DOLU' && m.MekanId === mekanId).length
       })
+    },
+    yenile() {
+      // eslint-disable-next-line no-unused-expressions
+      setTimeout(() => {
+        this.MasaListesi()
+      }, 5000)
     },
     async masaDetay(masaIdb) {
       await adisyonApi.getMasaAdisyon(masaIdb).then(masadet => {
         this.masaadistop = masadet.deger
         if (this.masaadistop.length === 1) {
           const aid = this.masaadistop['0'].Id
-          this.$router.push({ name: 'masa-detay', params: { MasaId: masaIdb, AdisyonId: aid } })
+          const cariIdb = this.masaadistop['0'].CariId
+          const kisib = this.masaadistop['0'].KisiSayisi
+          this.$router.push({
+            name: 'masa-detay',
+            params: {
+              MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib,
+            },
+          })
         } else if (this.masaadistop.length === 0) {
           // yeni adisyon açılacak
-          this.$router.push({ name: 'home' })
+          this.$bvModal.msgBoxConfirm('Yeni adisyon açılacak. Emin misiniz?', {
+            title: 'Yeni Adisyon Aç',
+            size: 'md',
+            buttonSize: 'md',
+            okVariant: 'success',
+            okTitle: 'Evet',
+            cancelTitle: 'Hayır',
+            footerClass: 'p-2',
+            hideHeaderClose: true,
+            noCloseOnBackdrop: true,
+            centered: true,
+          })
+            .then(value => {
+              if (value) {
+                adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.getCariId, this.kullaniciId(), 1).then(() => {
+                  this.MasaListesi()
+                })
+                this.$toast({
+                  component: ToastificationContent,
+                  props: {
+                    title: 'Adisyon Açma',
+                    text: 'Adisyon Açıldı.',
+                    icon: 'CheckIcon',
+                    variant: 'success',
+                  },
+                })
+              }
+            })
         } else {
           this.$bvModal.show('modal-adisyonsec')
         }

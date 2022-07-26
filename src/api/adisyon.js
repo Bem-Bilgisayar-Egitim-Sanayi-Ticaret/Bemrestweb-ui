@@ -21,3 +21,52 @@ export function getMasaAdisyon(data) {
     method: 'get',
   })
 }
+
+export function getAdisyonGetir(data, data1) {
+  return request({
+    url: `/api/adisyon/AdisyonGetir?_masaid=${data}&_adsNo=${data1}`,
+    method: 'get',
+  })
+}
+
+export function yeniAdisyonAc(data, data1, data2, data3, data4) {
+  return request({
+    url: `/api/adisyon/AdisyonAcYeni?masaId=${data}&subeId=${data1}&cariId=${data2}&userId=${data3}&kisi=${data4}`,
+    method: 'get',
+  })
+}
+
+export function getStokPanel0(data) {
+  return request({
+    url: `/api/adisyon/StokPanelSeviye0?sube=${data}`,
+    method: 'get',
+  })
+}
+
+export function getStokPanel1(data1, data2, data) {
+  return request({
+    url: `/api/adisyon/StokPanelSeviye1?grup=${data1}&grpId=${data2}&sube=${data}`,
+    method: 'get',
+  })
+}
+
+export function getStokPanel2(data3, data1, data2, data) {
+  return request({
+    url: `/api/adisyon/StokPanelSeviye2?grup0=${data3}&grup=${data1}&grpId=${data2}&sube=${data}`,
+    method: 'get',
+  })
+}
+
+export function getStokPanel3(data4, data3, data1, data2, data) {
+  return request({
+    url: `/api/adisyon/StokPanelSeviye3?grup0=${data4}&grup1=${data3}&grup=${data1}&grpId=${data2}&sube=${data}`,
+    method: 'get',
+  })
+}
+
+export function getStokPanel4(data4, data3, data5, data1, data2, data) {
+  return request({
+    url: `/api/adisyon/StokPanelSeviye4?grup0=${data4}&grup1=${data3}&grup2=${data5}&grup=${data1}&grpId=${data2}&sube=${data}`,
+    method: 'get',
+  })
+}

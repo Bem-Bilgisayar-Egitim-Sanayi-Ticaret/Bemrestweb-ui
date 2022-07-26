@@ -371,7 +371,6 @@ export default {
       doc.addFileToVFS('WorkSans-normal.ttf', fnt)
       doc.addFont('WorkSans-normal.ttf', 'WorkSans', 'normal')
       doc.setFont('WorkSans')
-      console.log(doc.getFontList())
       const fontSize = 12
       doc.text(85, 10, 'Cari Hareketlerim')
       autoTable(doc, {

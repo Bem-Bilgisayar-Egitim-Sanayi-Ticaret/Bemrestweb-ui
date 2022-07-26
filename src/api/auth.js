@@ -17,3 +17,10 @@ export function loginAdisyon(data) {
     data,
   })
 }
+
+export function getRestoSettings() {
+  return request({
+    url: '/api/adisyon/GetRestoSettings',
+    method: 'get',
+  })
+}

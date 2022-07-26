@@ -28,7 +28,6 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   response => (response.status === 200 ? response.data : Promise.reject(new Error('Hata, İşlemlerinizi Tekrar Kontrol Ediniz.'))),
   error => {
-    debugger
     const errorMsg = new Error(`Durum: ${error.response.status} Mesaj: ${error.response.data.MessageDetail}`)
     switch (error.response.status) {
       case 401:

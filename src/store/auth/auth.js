@@ -35,6 +35,19 @@ export default {
     kullaniciSubeCari: authCookies.getKullaniciSubeCari(),
     kullaniciSeciliDil: authCookies.getKullaniciSeciliDil(),
 
+    // GET RESTO SETTİNGS
+
+    restoSetId: authCookies.getRestoSetId(),
+    restoSetRestoranAd: authCookies.getRestoSetRestoranAd(),
+    restoSetFaturaSecimAktif: authCookies.getRestoSetFaturaSecimAktif(),
+    restoSetKisiSayisiSorAktif: authCookies.getRestoSetKisiSayisiSorAktif(),
+    restoSetServisStokId: authCookies.getRestoSetServisStokId(),
+    restoSetServisYuzde: authCookies.getRestoSetServisYuzde(),
+    restoSetBaslangicKategori1: authCookies.getRestoSetBaslangicKategori1(),
+    restoSetBaslangicKategori2: authCookies.getRestoSetBaslangicKategori2(),
+    restoSetBaslangicKategori3: authCookies.getRestoSetBaslangicKategori3(),
+    restoSetBaslangicKategori4: authCookies.getRestoSetBaslangicKategori4(),
+
     authenticated: false,
   },
   getters: {
@@ -65,6 +78,17 @@ export default {
     GET_KULLANICIPAKET: state => state.kullaniciPaket,
     GET_KULLANICISUBECARI: state => state.kullaniciSubeCari,
     GET_KULLANICISECILIDIL: state => state.kullaniciSeciliDil,
+
+    GET_RESTOSETID: state => state.restoSetId,
+    GET_RESTOSETRESTORANAD: state => state.restoSetRestoranAd,
+    GET_RESTOSETFATURASECIMAKTIF: state => state.restoSetFaturaSecimAktif,
+    GET_RESTOSETKISISAYISISORAKTIF: state => state.restoSetKisiSayisiSorAktif,
+    GET_RESTOSETSERVISSTOKID: state => state.restoSetServisStokId,
+    GET_RESTOSETSERVISYUZDE: state => state.restoSetServisYuzde,
+    GET_RESTOSETBASLANGICKATEGORI1: state => state.restoSetBaslangicKategori1,
+    GET_RESTOSETBASLANGICKATEGORI2: state => state.restoSetBaslangicKategori2,
+    GET_RESTOSETBASLANGICKATEGORI3: state => state.restoSetBaslangicKategori3,
+    GET_RESTOSETBASLANGICKATEGORI4: state => state.restoSetBaslangicKategori4,
 
     GET_AUTHSTATE: state => {
       const { token } = state
@@ -171,12 +195,64 @@ export default {
       state.kullaniciSeciliDil = name
       authCookies.setKullaniciSeciliDil(state.kullaniciSeciliDil)
     },
+    SET_RESTOSETID: (state, name) => {
+      state.restoSetId = name
+      authCookies.setRestoSetId(state.restoSetId)
+    },
+    SET_RESTOSETRESTORANAD: (state, name) => {
+      state.restoSetRestoranAd = name
+      authCookies.setRestoSetRestoranAd(state.restoSetRestoranAd)
+    },
+    SET_RESTOSETFATURASECIMAKTIF: (state, name) => {
+      state.restoSetFaturaSecimAktif = name
+      authCookies.setRestoSetFaturaSecimAktif(state.restoSetFaturaSecimAktif)
+    },
+    SET_RESTOSETKISISAYISISORAKTIF: (state, name) => {
+      state.restoSetKisiSayisiSorAktif = name
+      authCookies.setRestoSetKisiSayisiSorAktif(state.restoSetKisiSayisiSorAktif)
+    },
+    SET_RESTOSETSERVISSTOKID: (state, name) => {
+      state.restoSetServisStokId = name
+      authCookies.setRestoSetServisStokId(state.restoSetServisStokId)
+    },
+    SET_RESTOSETSERVISYUZDE: (state, name) => {
+      state.restoSetServisYuzde = name
+      authCookies.setRestoSetServisYuzde(state.restoSetServisYuzde)
+    },
+    SET_RESTOSETBASLANGICKATEGORI1: (state, name) => {
+      state.restoSetBaslangicKategori1 = name
+      authCookies.setRestoSetBaslangicKategori1(state.restoSetBaslangicKategori1)
+    },
+    SET_RESTOSETBASLANGICKATEGORI2: (state, name) => {
+      state.restoSetBaslangicKategori2 = name
+      authCookies.setRestoSetBaslangicKategori2(state.restoSetBaslangicKategori2)
+    },
+    SET_RESTOSETBASLANGICKATEGORI3: (state, name) => {
+      state.restoSetBaslangicKategori3 = name
+      authCookies.setRestoSetBaslangicKategori3(state.restoSetBaslangicKategori3)
+    },
+    SET_RESTOSETBASLANGICKATEGORI4: (state, name) => {
+      state.restoSetBaslangicKategori4 = name
+      authCookies.setRestoSetBaslangicKategori4(state.restoSetBaslangicKategori4)
+    },
+
+  /*
+      GET_RESTOSETID: state => state.restoSetId,
+    GET_RESTOSETRESTORANAD: state => state.restoSetRestoranAd,
+    GET_RESTOSETFATURASECIMAKTIF: state => state.restoSetFaturaSecimAktif,
+    GET_RESTOSETKISISAYISISORAKTIF: state => state.restoSetKisiSayisiSorAktif, +
+    GET_RESTOSETSERVISSTOKID: state => state.restoSetServisStokId,
+    GET_RESTOSETSERVISYUZDE: state => state.restoSetServisYuzde,
+    GET_RESTOSETBASLANGICKATEGORI1: state => state.restoSetBaslangicKategori1,
+    GET_RESTOSETBASLANGICKATEGORI2: state => state.restoSetBaslangicKategori2,
+    GET_RESTOSETBASLANGICKATEGORI3: state => state.restoSetBaslangicKategori3,
+    GET_RESTOSETBASLANGICKATEGORI4: state => state.restoSetBaslangicKategori4,
+  */
   },
   actions: {
     action_login({ commit }, data) {
       return new Promise((resolve, reject) => {
         loginApi.loginAdisyon(data).then(res => {
-          console.log(res)
           if (res.deger === null || res.deger === '') {
             reject(res.mesaj)
             resolve(false)
@@ -211,6 +287,25 @@ export default {
           commit('SET_KULLANICISUBECARI', res.deger.SubeCari)
           commit('SET_KULLANICISECILIDIL', res.deger.SeciliDil)
 
+          loginApi.getRestoSettings().then(req => {
+            console.log(req)
+            if (req.deger === null || req.deger === '') {
+              reject(req.mesaj)
+              resolve(false)
+              return
+            }
+            commit('SET_RESTOSETID', req.deger.Id)
+            commit('SET_RESTOSETRESTORANAD', req.deger.RestoranAd)
+            commit('SET_RESTOSETFATURASECIMAKTIF', req.deger.FaturaSecimAktif)
+            commit('SET_RESTOSETKISISAYISISORAKTIF', req.deger.KisiSayisiSorAktif)
+            commit('SET_RESTOSETSERVISSTOKID', req.deger.ServisStokId)
+            commit('SET_RESTOSETSERVISYUZDE', req.deger.ServisYuzde)
+            commit('SET_RESTOSETBASLANGICKATEGORI1', req.deger.BaslangicKategori1)
+            commit('SET_RESTOSETBASLANGICKATEGORI2', req.deger.BaslangicKategori2)
+            commit('SET_RESTOSETBASLANGICKATEGORI3', req.deger.BaslangicKategori3)
+            commit('SET_RESTOSETBASLANGICKATEGORI4', req.deger.BaslangicKategori4)
+            resolve(req.mesaj)
+          })
           resolve(res.mesaj)
         }).catch(error => {
           reject(error)
@@ -242,6 +337,16 @@ export default {
       commit('SET_KULLANICIPAKET', null)
       commit('SET_KULLANICISUBECARI', null)
       commit('SET_KULLANICISECILIDIL', null)
+      commit('SET_RESTOSETID', null)
+      commit('SET_RESTOSETRESTORANAD', null)
+      commit('SET_RESTOSETFATURASECIMAKTIF', null)
+      commit('SET_RESTOSETKISISAYISISORAKTIF', null)
+      commit('SET_RESTOSETSERVISSTOKID', null)
+      commit('SET_RESTOSETSERVISYUZDE', null)
+      commit('SET_RESTOSETBASLANGICKATEGORI1', null)
+      commit('SET_RESTOSETBASLANGICKATEGORI2', null)
+      commit('SET_RESTOSETBASLANGICKATEGORI3', null)
+      commit('SET_RESTOSETBASLANGICKATEGORI4', null)
       authCookies.removeUserCookies()
     },
   },

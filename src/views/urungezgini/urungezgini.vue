@@ -430,7 +430,6 @@ export default {
       this.filtrestok = this.stoklistesi.filter(b => b.Grup4 === this.dorduncugrup.a_adi)
     },
     async onStokDetayBtnClicked(row) {
-      debugger
       await apiStok.stokIdDetay(row.Id).then(retval => {
         this.stokdetay = retval.deger['0']
         this.pic = `data:image/jpeg;base64,${this.stokdetay.Resim}`

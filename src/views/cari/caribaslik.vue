@@ -176,7 +176,6 @@ export default {
     apiCari.cariBilgi(this.kullaniciId).then(retval => {
       this.cariKart = retval.deger['0']
       this.pic = `data:image/jpeg;base64,${this.cariKart.a_resim}`
-      console.log(this.cariKart)
     })
   },
   methods: {

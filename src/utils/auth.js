@@ -9,6 +9,7 @@ const KullaniciSubeKey = 'kullaniciSube'
 const KullaniciDepoKey = 'kullaniciDepo'
 const KullaniciKasaKey = 'kullaniciKasa'
 const KullaniciBankaKey = 'kullaniciBanka'
+// YETKİ
 const KullaniciTutarKapatKey = 'kullaniciTutarKapat'
 const KullaniciUrunKapatKey = 'kullaniciUrunKapat'
 const KullaniciAdisyonYazKey = 'kullaniciAdisyonYaz'
@@ -26,6 +27,19 @@ const KullaniciDinleyiciKey = 'kullaniciDinleyici'
 const KullaniciPaketKey = 'kullaniciPaket'
 const KullaniciSubeCariKey = 'kullaniciSubeCari'
 const KullaniciSeciliDilKey = 'kullaniciSeciliDil'
+
+// GET RESTO SETTİNGS
+
+const RestoSetIdKey = 'restoSetId'
+const RestoSetRestoranAdKey = 'restoSetRestoranAd'
+const RestoSetFaturaSecimAktifKey = 'restoSetFaturaSecimAktif'
+const RestoSetKisiSayisiSorAktifKey = 'restoSetKisiSayisiSorAktif'
+const RestoSetServisStokIdKey = 'restoSetServisStokId'
+const RestoSetServisYuzdeKey = 'restoSetServisYuzde'
+const RestoSetBaslangicKategori1Key = 'restoSetBaslangicKategori1'
+const RestoSetBaslangicKategori2Key = 'restoSetBaslangicKategori2'
+const RestoSetBaslangicKategori3Key = 'restoSetBaslangicKategori3'
+const RestoSetBaslangicKategori4Key = 'restoSetBaslangicKategori4'
 
 export function removeUserCookies() {
   Cookies.remove(TokenKey)
@@ -54,6 +68,17 @@ export function removeUserCookies() {
   Cookies.remove(KullaniciPaketKey)
   Cookies.remove(KullaniciSubeCariKey)
   Cookies.remove(KullaniciSeciliDilKey)
+
+  Cookies.remove(RestoSetIdKey)
+  Cookies.remove(RestoSetRestoranAdKey)
+  Cookies.remove(RestoSetFaturaSecimAktifKey)
+  Cookies.remove(RestoSetKisiSayisiSorAktifKey)
+  Cookies.remove(RestoSetServisStokIdKey)
+  Cookies.remove(RestoSetServisYuzdeKey)
+  Cookies.remove(RestoSetBaslangicKategori1Key)
+  Cookies.remove(RestoSetBaslangicKategori2Key)
+  Cookies.remove(RestoSetBaslangicKategori3Key)
+  Cookies.remove(RestoSetBaslangicKategori4Key)
 }
 
 export function getToken() {
@@ -243,13 +268,82 @@ export function setKullaniciSeciliDil(name) {
   return Cookies.set(KullaniciSeciliDilKey, name, 1)
 }
 
-/*
-  Cookies.remove(KullaniciIskontoYaparKey)
-  Cookies.remove(KullaniciDinleyiciKey)
-  Cookies.remove(KullaniciPaketKey)
-  Cookies.remove(KullaniciSubeCariKey)
-  Cookies.remove(KullaniciSeciliDilKey)
-*/
+export function getRestoSetId() {
+  return Cookies.get(RestoSetIdKey)
+}
+
+export function setRestoSetId(name) {
+  return Cookies.set(RestoSetIdKey, name, 1)
+}
+
+export function getRestoSetRestoranAd() {
+  return Cookies.get(RestoSetRestoranAdKey)
+}
+
+export function setRestoSetRestoranAd(name) {
+  return Cookies.set(RestoSetRestoranAdKey, name, 1)
+}
+
+export function getRestoSetFaturaSecimAktif() {
+  return Cookies.get(RestoSetFaturaSecimAktifKey)
+}
+
+export function setRestoSetFaturaSecimAktif(name) {
+  return Cookies.set(RestoSetFaturaSecimAktifKey, name, 1)
+}
+
+export function getRestoSetKisiSayisiSorAktif() {
+  return Cookies.get(RestoSetKisiSayisiSorAktifKey)
+}
+
+export function setRestoSetKisiSayisiSorAktif(name) {
+  return Cookies.set(RestoSetKisiSayisiSorAktifKey, name, 1)
+}
+
+export function getRestoSetServisStokId() {
+  return Cookies.get(RestoSetServisStokIdKey)
+}
+
+export function setRestoSetServisStokId(name) {
+  return Cookies.set(RestoSetServisStokIdKey, name, 1)
+}
+
+export function getRestoSetServisYuzde() {
+  return Cookies.get(RestoSetServisYuzdeKey)
+}
+
+export function setRestoSetServisYuzde(name) {
+  return Cookies.set(RestoSetServisYuzdeKey, name, 1)
+}
+export function getRestoSetBaslangicKategori1() {
+  return Cookies.get(RestoSetBaslangicKategori1Key)
+}
+
+export function setRestoSetBaslangicKategori1(name) {
+  return Cookies.set(RestoSetBaslangicKategori1Key, name, 1)
+}
+
+export function getRestoSetBaslangicKategori2() {
+  return Cookies.get(RestoSetBaslangicKategori2Key)
+}
+
+export function setRestoSetBaslangicKategori2(name) {
+  return Cookies.set(RestoSetBaslangicKategori2Key, name, 1)
+}
+export function getRestoSetBaslangicKategori3() {
+  return Cookies.get(RestoSetBaslangicKategori3Key)
+}
+
+export function setRestoSetBaslangicKategori3(name) {
+  return Cookies.set(RestoSetBaslangicKategori3Key, name, 1)
+}
+export function getRestoSetBaslangicKategori4() {
+  return Cookies.get(RestoSetBaslangicKategori4Key)
+}
+
+export function setRestoSetBaslangicKategori4(name) {
+  return Cookies.set(RestoSetBaslangicKategori4Key, name, 1)
+}
 
 export function parseJwt(token) {
   const base64Url = token.split('.')[1]

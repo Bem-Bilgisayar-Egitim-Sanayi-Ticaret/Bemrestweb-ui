@@ -49,101 +49,389 @@
         </b-col>
       </b-row>
     </b-card>
-    <b-row>
+    <b-row class="pr-1 pl-1">
+      <!-- Adisyon Masa Ürün Gezgini  -->
       <b-col
         cols="12"
         md="6"
-        class="text-center bg-light"
+        class="text-center border-right bg-light"
       >
-        <b-row>
-          <table class="table">
-            <thead>
-              <th>Adisyon</th>
-              <th>Masa</th>
-              <th>Açılış Saati</th>
-              <th>Son Sipariş</th>
-            </thead>
-            <tbody>
-              <tr>
-                <td> {{ masaadisyon.Id }} </td>
-                <td> {{ masaadisyon.MasaAdi }} </td>
-                <td> {{ strToTime(masaadisyon.MasaAcilis) }} </td>
-                <td> {{ strToTime(masaadisyon.MasaSonSiparis) }} </td>
-              </tr>
-            </tbody>
-          </table>
-        </b-row>
+        <!-- Adisyon Masa ve Açılış saat bilgisi -->
         <b-row cols="12">
-          <b-col cols="3">
+          <b-col
+            md="3"
+            cols="6"
+            class="text-center mt-1 border-bottom"
+            @click="adisyonDetay()"
+          >
+            <h6 class="text-warning text-left">
+              Adisyon
+            </h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="6"
+            class="text-left mt-1 border-bottom"
+          >
+            <h6>{{ masaadisyon.Id }}</h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="6"
+            class="text-left mt-1 border-bottom"
+          >
+            <h6 class="text-warning text-left">
+              Masa
+            </h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="6"
+            class="text-left mt-1 border-bottom"
+          >
+            <h6>{{ masaadisyon.MasaAdi }}</h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="6"
+            class="text-left mt-1"
+          >
+            <h6 class="text-warning text-left">
+              Açılış Saati
+            </h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="6"
+            class="text-left mt-1"
+          >
+            <h6>{{ strToTime(masaadisyon.MasaAcilis) }}</h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="6"
+            class="text-left mt-1"
+          >
+            <h6 class="text-warning text-left">
+              Son Sipariş
+            </h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="6"
+            class="text-left mt-1"
+          >
+            <h6>{{ strToTime(masaadisyon.MasaSonSiparis) }}</h6>
+          </b-col>
+        </b-row>
+        <!-- Masa Değiştir Birleştir Yeni Adisyon -->
+        <b-row
+          cols="12"
+          class="border-bottom border-top pb-1 pt-1"
+        >
+          <b-col
+            md="3"
+            cols="6"
+            class="border"
+            style="padding-right: 0px; padding-left:0px"
+          >
             <b-button
-              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-              variant="outline-cyan"
+              v-ripple.400="'rgba(186, 191, 199, 0.15)'"
+              variant="outline-secondary"
               block
+              @click="yeniAdisyonEkle()"
             >
               Yeni Adisyon
             </b-button>
           </b-col>
-          <b-col cols="3">
+          <b-col
+            md="3"
+            cols="6"
+            class="border"
+            style="padding-right: 0px; padding-left:0px"
+          >
             <b-button
-              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-              variant="outline-cyan"
+              v-ripple.400="'rgba(186, 191, 199, 0.15)'"
+              variant="outline-secondary"
               block
             >
-              Yeni Adisyon
+              Masa Değiştir
             </b-button>
           </b-col>
-          <b-col cols="3">
+          <b-col
+            md="3"
+            class="border"
+            cols="6"
+            style="padding-right: 0px; padding-left:0px"
+          >
             <b-button
-              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-              variant="outline-cyan"
+              v-ripple.400="'rgba(186, 191, 199, 0.15)'"
+              variant="outline-secondary"
               block
             >
-              Yeni Adisyon
+              Masa Birleştir
             </b-button>
           </b-col>
-          <b-col cols="3">
+          <b-col
+            md="3"
+            cols="6"
+            class="border"
+            style="padding-right: 0px; padding-left:0px"
+          >
             <b-button
-              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-              variant="outline-cyan"
+              v-ripple.400="'rgba(186, 191, 199, 0.15)'"
+              variant="outline-secondary"
               block
             >
-              Yeni Adisyon
+              Ürünleri Taşı
             </b-button>
+          </b-col>
+        </b-row>
+        <!-- Kategori Bilgileri / Ürün Gezgini  -->
+        <!-- <b-row
+          cols="12"
+          class="pt-1"
+        >
+          <b-col
+            cols="4"
+            md="3"
+            class="mb-1 border-right"
+          >
+            <b-button
+              v-ripple.400="'rgba(255, 255, 255, 0.15)'"
+              variant="warning"
+              size="sm"
+              class="btn-icon rounded-circle mr-1"
+            >
+              <feather-icon icon="HomeIcon" />
+            </b-button>
+            <b-button
+              v-ripple.400="'rgba(255, 255, 255, 0.15)'"
+              variant="primary"
+              size="sm"
+              class="btn-icon rounded-circle"
+            >
+              <feather-icon icon="ArrowUpIcon" />
+            </b-button>
+          </b-col>
+          <b-col cols="8">
+            <h6 class="text-left">
+              Ürün Kategorileri
+            </h6>
+          </b-col>
+        </b-row> -->
+        <b-row
+          cols="12"
+          class="pb-1"
+          style="backgrund-color: white;"
+        >
+          <b-col
+            cols="12"
+            style="padding-right: 0px; padding-left: 0px;"
+          >
+            <app-collapse>
+              <app-collapse-item title="Ürün Kategorileri">
+                <b-col class="pb-1">
+                  <b-button
+                    v-ripple.400="'rgba(255, 255, 255, 0.15)'"
+                    variant="warning"
+                    size="sm"
+                    class="btn-icon rounded-circle mr-1"
+                    @click="GetAnaKategori()"
+                    @click.stop
+                  >
+                    <feather-icon icon="HomeIcon" />
+                  </b-button>
+                  <b-button
+                    v-ripple.400="'rgba(255, 255, 255, 0.15)'"
+                    variant="primary"
+                    size="sm"
+                    class="btn-icon rounded-circle"
+                  >
+                    <feather-icon icon="ArrowUpIcon" />
+                  </b-button>
+                </b-col>
+                <div
+                  v-for="(ak1, k1) in anagrup"
+                  :key="k1"
+                  @click="GetAnaKategori()"
+                  @click.stop
+                >
+                  <b-button
+                    v-ripple.400="'rgba(255, 159, 67, 0.15)'"
+                    v-b-toggle.collapse-1
+                    variant="outline-warning"
+                    size="md"
+                    block
+                    class="mb-1"
+                    style="font-size: 11px"
+                    @click="KategoriGetir(ak1.Seviye, ak1.Adi ,ak1.Id)"
+                    @click.stop
+                  >
+                    {{ ak1.Adi }}
+                  </b-button>
+                </div>
+              </app-collapse-item>
+            </app-collapse>
           </b-col>
         </b-row>
       </b-col>
+      <!-- Ürün Detayları -->
       <b-col
         cols="12"
         md="6"
-        class="bg-primary"
+        class="bg-light"
       >
-        Masa Detay {{ MasaId }}
+        <b-row cols="12">
+          <b-col
+            cols="9"
+            class="p-2 border"
+          >
+            <b-button
+              variant="gradient-danger"
+              class="btn-icon"
+            >
+              <feather-icon icon="UserPlusIcon" />
+            </b-button>
+            <span class="h6 pl-1">  {{ masaadisyon.CariAd }} </span>
+          </b-col>
+          <b-col
+            cols="3"
+            class="border"
+          >
+            <label class="float-right pr-1 pt-2 h6 text-danger"> .00 </label>
+          </b-col>
+        </b-row>
+        <b-row
+          v-for="(addet, ad1) in adisyondet"
+          :key="ad1"
+          class="pt-1 pb-1"
+          @click="urunDetay(addet)"
+        >
+          <b-col
+            cols="3"
+            md="3"
+          >
+            <label class="text-left h6 ml-2"> {{ addet.adet }} </label> x <label class="text-left h6"> {{ addet.porsiyon }} </label>
+          </b-col>
+          <b-col
+            cols="6"
+            md="6"
+          >
+            <label class="text-center h6"> {{ addet.stokAd }} </label>
+          </b-col>
+          <b-col
+            cols="3"
+            md="3"
+          >
+            <label class="text-left text-danger h6"> {{ Number(addet.satirTutar).toLocaleString('tr-TR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            }) }} ₺ </label>
+          </b-col>
+          <b-col
+            v-if="addet.urunNotu != ''"
+            cols="12"
+            md="12"
+          >
+            <label class="text-left ml-2"> Not: {{ addet.urunNotu }} </label>
+          </b-col>
+        </b-row>
+        <b-row class="border p-1">
+          <b-col cols="4">
+            <!-- sdfds  -->
+          </b-col>
+          <b-col
+            cols="5"
+            class="text-right text-primary h5 border-right"
+          >
+            Toplam Tutar :
+          </b-col>
+          <b-col
+            cols="3"
+            class="text-left"
+          >
+            <label class="text-left text-dark h6"> {{ Number(toplamadisyon).toLocaleString('tr-TR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            }) }} ₺ </label>
+          </b-col>
+        </b-row>
       </b-col>
     </b-row>
-    <b-row>
+    <b-row class="border">
+      <!-- adisyon notu -->
       <b-col
         cols="12"
         md="6"
-        class="bg-danger"
+        class="bg-light"
+        style="padding-right: 0px"
       >
-        Adisyon Notu
+        <b-form-textarea
+          id="textarea-no-resize"
+          placeholder="Adisyon Notu"
+          rows="3"
+          no-resize
+        />
       </b-col>
+      <!-- tutar adisyon kapat -->
       <b-col
         cols="12"
         md="6"
-        class="bg-success"
+        class="bg-light"
       >
         <b-row>
-          <b-col md="2">
-            Tutar Kapat
+          <b-col
+            cols="12"
+            md="2"
+            class="pt-1"
+          >
+            <b-button
+              v-ripple.400="'rgba(255, 159, 67, 0.15)'"
+              variant="outline-danger"
+              size="md"
+              block
+            >
+              Tutar Kapat
+            </b-button>
           </b-col>
-          <b-col md="2">
-            Tutar Kapat
+          <b-col
+            cols="12"
+            md="3"
+            class="pt-1"
+          >
+            <b-button
+              v-ripple.400="'rgba(255, 159, 67, 0.15)'"
+              variant="outline-warning"
+              size="md"
+              block
+            >
+              Ürünleri Kapat
+            </b-button>
           </b-col>
-          <b-col md="2">
+          <b-col
+            cols="12"
+            md="3"
+            class="pt-1"
+          >
+            <b-button
+              v-ripple.400="'rgba(255, 159, 67, 0.15)'"
+              variant="outline-primary"
+              size="md"
+              block
+            >
+              Adisyon Yazdır
+            </b-button>
+          </b-col>
+          <b-col
+            md="2"
+            cols="12"
+            class="pt-1"
+          >
             <b-button
               v-ripple.400="'rgba(255, 255, 255, 0.15)'"
               variant="danger"
+              block
               @click="cikis()"
             >
               Çıkış
@@ -188,13 +476,71 @@
         </b-row>
       </div>
     </b-modal>
+    <b-modal
+      id="urunDetay"
+      ok-only
+      ok-title="Ürün Güncelle"
+      ok-variant="flat-success"
+      modal-class="modal-warning"
+      centered
+      size="md"
+      title="Ürün Detay"
+      @ok="urunKaydet(urundet)"
+    >
+
+      <b-row>
+        <b-col cols="4">
+          <h6>Ürün Adı</h6>
+          <label style="font-size: 12px"> {{ urundet.stokAd }} </label>
+        </b-col>
+        <b-col
+          cols="5"
+        >
+          <h6>
+            Adet
+          </h6>
+          {{ urundet.adet }}
+          <b-button-group class="ml-1">
+            <b-button
+              v-model="urundet.adet"
+              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+              variant="outline-success"
+              size="sm"
+              @click="urundet.adet +=1"
+            >
+              +
+            </b-button>
+            <b-button
+              v-model="urundet.adet"
+              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+              variant="outline-danger"
+              size="sm"
+              @click="urundet.adet -=1"
+            >
+              -
+            </b-button>
+          </b-button-group>
+        </b-col>
+        <b-col cols="3">
+          <h6>Porsiyon</h6>
+          <b-form-input
+            size="sm"
+            class="border-primary"
+            :value="urundet.porsiyon"
+          />
+        </b-col>
+      </b-row>
+
+    </b-modal>
   </div>
 </template>
 
 <script>
 import {
-  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, VBModal,
+  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, BButtonGroup, VBModal, BFormTextarea, VBToggle, BFormInput,
 } from 'bootstrap-vue'
+import AppCollapse from '@core/components/app-collapse/AppCollapse.vue'
+import AppCollapseItem from '@core/components/app-collapse/AppCollapseItem.vue'
 // import * as auth from '@/utils/auth'
 import * as adisyonApi from '@/api/adisyon'
 import { mapActions, mapGetters } from 'vuex'
@@ -210,10 +556,16 @@ export default {
     BAvatar,
     BDropdown,
     BDropdownItem,
+    BButtonGroup,
+    BFormTextarea,
+    AppCollapse,
+    BFormInput,
+    AppCollapseItem,
   },
   directives: {
     Ripple,
     'b-modal': VBModal,
+    'b-toggle': VBToggle,
   },
   data() {
     return {
@@ -223,10 +575,22 @@ export default {
       masalistesi: [],
       MasaId: this.$route.params.MasaId,
       AdisyonId: this.$route.params.AdisyonId,
+      CariId: this.$route.params.CariId,
+      KisiSayisi: this.$route.params.KisiSayisi,
       masalst: [],
       masaadisyon: {},
       masaadisyonlar: [],
       adisyon: [],
+      anagrup: [],
+      birincigrup: [],
+      ikincigrup: [],
+      ucuncugrup: [],
+      dorduncugrup: [],
+      besincigrup: [],
+      adisyondet: [],
+      urundet: [],
+      toplamadisyon: 0,
+      yeniadisyon: [],
     }
   },
   // mounted() {
@@ -235,9 +599,12 @@ export default {
   mounted() {
     this.MekanListesi()
     this.MasaListesi()
+    this.GetAnaKategori()
+    this.AdisyonGetir()
   },
   beforeMount() {
     this.MasaAdisyonu()
+    this.GetAnaKategori()
   },
   methods: {
     ...mapGetters({
@@ -264,15 +631,105 @@ export default {
       await adisyonApi.getMasaAdisyon(this.MasaId).then(res => {
         this.adisyon = res.deger
         this.masaadisyon = this.adisyon.filter(a => a.Id === this.AdisyonId)['0']
-        console.log(this.masaadisyon)
       })
     },
-    // adisyonDetay() {
-    //   adisyonApi.getMasaAdisyon(this.MasaId).then(res => {
-    //     this.masaadisyonlar = res.deger
-    //   })
-    //   this.$bvModal.show('modal-primary')
-    // },
+    KategoriGetir(katSev, katAd, katId) {
+      switch (katSev) {
+        case 'G0':
+          this.GetIkinciKategori(katAd, katId)
+          break
+        case 'G1':
+          this.GetUcuncuKategori(this.birincigrup, katAd, katId) // panel2
+          break
+        case 'G2':
+          this.GetDorduncuKategori(this.birincigrup, this.ikincigrup, katAd, katId) // panel3
+          break
+        case 'G3':
+          this.GetBesinciKategori(this.birincigrup, this.ikincigrup, this.ucuncugrup, katAd, katId) // panel4
+          break
+        default:
+          this.GetBesinciKategori(this.birincigrup, this.ikincigrup, this.ucuncugrup, katAd, katId)
+      }
+    },
+    KategoriGeri(katSev, katAd, katId) {
+      switch (katSev) {
+        case 'G0':
+          this.GetAnaKategori()
+          break
+        case 'G1':
+          this.GetIkinciKategori(katAd, katId)
+          break
+        case 'G2':
+          this.GetUcuncuKategori(this.birincigrup, katAd, katId) // panel2
+          break
+        case 'G3':
+          this.GetDorduncuKategori(this.birincigrup, this.ikincigrup['0'].Adi, katAd, katId) // panel3
+          break
+        default:
+          this.GetBesinciKategori(this.birincigrup, this.ikincigrup['0'].Adi, this.ucuncugrup['0'].Adi, katAd, katId)
+      }
+    },
+    async GetAnaKategori() {
+      await adisyonApi.getStokPanel0(this.kullaniciSube()).then(req => {
+        this.anagrup = req.deger
+      })
+    },
+    async GetIkinciKategori(kaAd, kaId) {
+      await adisyonApi.getStokPanel1(kaAd, kaId, this.kullaniciSube()).then(reqs => {
+        this.ikincigrup = reqs.deger
+        this.birincigrup = kaAd
+        this.anagrup = this.ikincigrup
+      })
+    },
+    async GetUcuncuKategori(k2AD, kaAd, kaId) {
+      await adisyonApi.getStokPanel2(k2AD, kaAd, kaId, this.kullaniciSube()).then(reqd => {
+        this.ucuncugrup = reqd.deger
+        this.ikincigrup = kaAd
+        this.anagrup = this.ucuncugrup
+      })
+    },
+    async GetDorduncuKategori(k2AD, k3AD, kaAd, kaId) {
+      await adisyonApi.getStokPanel3(k2AD, k3AD, kaAd, kaId, this.kullaniciSube()).then(reqf => {
+        this.dorduncugrup = reqf.deger
+        this.ucuncugrup = kaAd
+        this.anagrup = this.dorduncugrup
+      })
+    },
+    async GetBesinciKategori(k2AD, k3AD, k4AD, kaAd, kaId) {
+      await adisyonApi.getStokPanel4(k2AD, k3AD, k4AD, kaAd, kaId, this.kullaniciSube()).then(reqg => {
+        this.besincigrup = reqg.deger
+        this.dorduncugrup = kaAd
+        this.anagrup = this.besincigrup
+      })
+    },
+    async AdisyonGetir() {
+      await adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(reqa => {
+        this.adisyondet = reqa.deger
+        this.adisyondet.forEach(element => {
+          this.toplamadisyon += element.satirTutar
+        })
+      })
+    },
+    urunDetay(addet) {
+      adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(resa => {
+        this.urundet = resa.deger.filter(a => a.stokId === addet.stokId)['0']
+      })
+      this.$bvModal.show('urunDetay')
+    },
+    urunKaydet(urundetx) {
+      this.adisyondet.filter(a => a.stokId === urundetx.stokId)
+    },
+    adisyonDetay() {
+      adisyonApi.getMasaAdisyon(this.MasaId).then(res => {
+        this.masaadisyonlar = res.deger
+      })
+      this.$bvModal.show('modal-primary')
+    },
+    async yeniAdisyonEkle() {
+      await adisyonApi.yeniAdisyonAc(this.MasaId, this.kullaniciSube(), this.CariId, this.kullaniciId(), this.KisiSayisi).then(() => {
+        this.AdisyonGetir()
+      })
+    },
     strToTime(tm) {
       if (tm === undefined || tm === null) return tm
       // const saatnow = new Date().toTimeString().substring(0, 5)

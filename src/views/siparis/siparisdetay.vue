@@ -212,7 +212,6 @@ export default {
         this.siparisBilgi = a.deger.forEach(element => {
           this.siparis = element.detays
         })
-        console.log(this.siparis)
       })
     },
     onDataGridItemClicked(params) {
