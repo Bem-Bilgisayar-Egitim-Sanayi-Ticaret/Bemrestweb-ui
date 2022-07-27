@@ -70,3 +70,11 @@ export function getStokPanel4(data4, data3, data5, data1, data2, data) {
     method: 'get',
   })
 }
+
+export function AdsUrunEkle(data) {
+  return request({
+    url: '/api/adisyon/AdsUrunEkle',
+    method: 'post',
+    data,
+  })
+}

@@ -137,6 +137,24 @@
                   </div>
                 </b-col>
               </b-row>
+              <b-row class="border-top mt-2">
+                <b-col
+                  cols="8"
+                  class="text-right pr-0 pt-1 pb-1"
+                >
+                  Adisyon Toplamı:
+                </b-col>
+                <b-col
+                  v-model="adisyontoplam"
+                  cols="4"
+                  class="text-danger pt-1 pb-1"
+                >
+                  {{ Number(adisyontoplam).toLocaleString('tr-TR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  }) }} TL
+                </b-col>
+              </b-row>
             </div>
           </b-tab>
           <b-tab
@@ -158,7 +176,7 @@
             >
               <b-row>
                 <b-col
-                  v-for="(ma,i2) in masalst"
+                  v-for="(ma,i2) in masalst.filter(a => a.MekanId === mekanId)"
                   :key="i2"
                   class="pr-0 pl-0 pb-0 border-bottom border-left"
                   cols="4"
@@ -221,23 +239,6 @@
           </b-tab>
         </b-tabs>
       </div>
-      <b-row class="border-top mt-2">
-        <b-col
-          cols="8"
-          class="text-right pr-0 pt-1 pb-1"
-        >
-          Adisyon Toplamı:
-        </b-col>
-        <b-col
-          cols="3"
-          class="text-danger pt-1 pb-1"
-        >
-          {{ Number(adisyontoplam).toLocaleString('tr-TR', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          }) }} TL
-        </b-col>
-      </b-row>
     </div>
     <b-modal
       id="modal-adisyonsec"
@@ -276,8 +277,18 @@
                     />
                   </b-col>
                   <b-col cols="10">
-                    <b-row> Adisyon Id: {{ adde.Id }} </b-row> <br>
-                    <b-row> Masa Adı: {{ adde.MasaAdi }} </b-row>
+                    <b-row> <h6 class="mr-1">
+                      Adisyon Id:
+                    </h6>  {{ adde.Id }} </b-row>
+                    <b-row> <h6 class="mr-1">
+                      Masa Adı:
+                    </h6> {{ adde.MasaAdi }} </b-row>
+                    <b-row> <h6 class="mr-1">
+                      Adisyon Tutarı:
+                    </h6> {{ Number(adde.AdisyonTutar).toLocaleString('tr-TR', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }) }} TL</b-row>
                   </b-col>
                 </b-row>
               </b-button>
@@ -357,6 +368,8 @@ export default {
       adisyontoplam: 0,
       kisisayisi: 1,
       masaId: 0,
+      mekanId: 0,
+      adisyonId: 0,
     }
   },
   computed: {
@@ -368,14 +381,20 @@ export default {
       return Durum => statusColor[Durum]
     },
   },
-  // mounted() {
-  //   this.userObj = auth.getUserObject()
-  // },
+  watch: {
+    masalst: {
+      handler(newVal) {
+        this.adisyontoplam = 0
+        newVal.forEach(element => {
+          this.adisyontoplam += element.MasaTutar
+        })
+      },
+      deep: true,
+    },
+  },
   mounted() {
     this.MekanListesi()
     this.MasaListesi()
-
-    // this.getCariId = this.kullaniciCari().Id
   },
   methods: {
     ...mapGetters({
@@ -398,15 +417,14 @@ export default {
       await adisyonApi.getMasaListesi(this.kullaniciSube()).then(masalist => {
         this.masalst = masalist.deger
         this.masalistesi = this.masalst
-        this.masalistesi.forEach(element => {
-          this.adisyontoplam += element.MasaTutar
-        })
         this.yenile()
         this.dolusayitum = this.masalst.filter(m => m.Durum === 'DOLU')
       })
     },
     async getMekanBilgi(mekanId) {
+      this.yenile()
       await adisyonApi.getMasaListesi(this.kullaniciSube()).then(secilimasalst => {
+        this.mekanId = mekanId
         this.masalst = secilimasalst.deger.filter(a => a.MekanId === mekanId)
         this.dolusayi = this.masalistesi.filter(m => m.Durum === 'DOLU' && m.MekanId === mekanId).length
       })
@@ -447,12 +465,11 @@ export default {
             .then(value => {
               if (value) {
                 this.masaId = masaIdb
-                console.log(this.restoSetKisiSayisi())
-                debugger
                 if (this.restoSetKisiSayisi() === '0') {
                   this.$bvModal.show('kisisor')
                 } else {
-                  adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(() => {
+                  adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(valt => {
+                    this.adisyonId = valt.deger.adisyonId
                     this.$toast({
                       component: ToastificationContent,
                       props: {
@@ -462,7 +479,12 @@ export default {
                         variant: 'success',
                       },
                     })
-                    this.MasaListesi()
+                    this.$router.push({
+                      name: 'masa-detay',
+                      params: {
+                        MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1,
+                      },
+                    })
                   })
                 }
               }
@@ -473,7 +495,8 @@ export default {
       })
     },
     adsAc(masaIdb) {
-      adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), this.kisisayisi).then(() => {
+      adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), this.kisisayisi).then(val => {
+        this.adisyonId = val.deger.adisyonId
         this.$toast({
           component: ToastificationContent,
           props: {
@@ -483,7 +506,12 @@ export default {
             variant: 'success',
           },
         })
-        this.MasaListesi()
+        this.$router.push({
+          name: 'masa-detay',
+          params: {
+            MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: this.kisisayisi,
+          },
+        })
       })
     },
     setAdisyonId(masaIdb, adisyonId) {

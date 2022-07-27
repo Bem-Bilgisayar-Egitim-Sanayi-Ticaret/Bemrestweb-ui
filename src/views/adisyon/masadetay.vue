@@ -57,71 +57,74 @@
         class="text-center border-right bg-light"
       >
         <!-- Adisyon Masa ve Açılış saat bilgisi -->
-        <b-row cols="12">
+        <b-row
+          id="yeniads"
+          cols="12"
+        >
           <b-col
             md="3"
-            cols="6"
+            cols="3"
             class="text-center mt-1 border-bottom"
             @click="adisyonDetay()"
           >
-            <h6 class="text-warning text-left">
+            <h6 class="text-left">
               Adisyon
             </h6>
           </b-col>
           <b-col
             md="3"
-            cols="6"
+            cols="3"
             class="text-left mt-1 border-bottom"
           >
-            <h6>{{ masaadisyon.Id }}</h6>
+            <h5>{{ masaadisyon.Id }}</h5>
           </b-col>
           <b-col
             md="3"
-            cols="6"
-            class="text-left mt-1 border-bottom"
-          >
-            <h6 class="text-warning text-left">
-              Masa
-            </h6>
-          </b-col>
-          <b-col
-            md="3"
-            cols="6"
-            class="text-left mt-1 border-bottom"
-          >
-            <h6>{{ masaadisyon.MasaAdi }}</h6>
-          </b-col>
-          <b-col
-            md="3"
-            cols="6"
+            cols="4"
             class="text-left mt-1"
           >
-            <h6 class="text-warning text-left">
+            <h6 class="text-left">
               Açılış Saati
             </h6>
           </b-col>
           <b-col
             md="3"
-            cols="6"
+            cols="2"
             class="text-left mt-1"
           >
-            <h6>{{ strToTime(masaadisyon.MasaAcilis) }}</h6>
+            <h5>{{ strToTime(masaadisyon.MasaAcilis) }}</h5>
           </b-col>
           <b-col
             md="3"
-            cols="6"
+            cols="3"
+            class="text-left mt-1 border-bottom"
+          >
+            <h6 class="text-left">
+              Masa
+            </h6>
+          </b-col>
+          <b-col
+            md="3"
+            cols="3"
+            class="text-left mt-1 border-bottom"
+          >
+            <h5>{{ masaadisyon.MasaAdi }}</h5>
+          </b-col>
+          <b-col
+            md="3"
+            cols="4"
             class="text-left mt-1"
           >
-            <h6 class="text-warning text-left">
+            <h6 class="text-left">
               Son Sipariş
             </h6>
           </b-col>
           <b-col
             md="3"
-            cols="6"
+            cols="2"
             class="text-left mt-1"
           >
-            <h6>{{ strToTime(masaadisyon.MasaSonSiparis) }}</h6>
+            <h5>{{ strToTime(masaadisyon.MasaSonSiparis) }}</h5>
           </b-col>
         </b-row>
         <!-- Masa Değiştir Birleştir Yeni Adisyon -->
@@ -197,9 +200,9 @@
             cols="12"
             style="padding-right: 0px; padding-left: 0px;"
           >
-            <app-collapse>
+            <app-collapse class="accordion">
               <app-collapse-item title="Ürün Kategorileri">
-                <b-col class="pb-1">
+                <b-col class="pb-1 pt-1 text-left">
                   <b-button
                     v-ripple.400="'rgba(255, 255, 255, 0.15)'"
                     variant="warning"
@@ -219,26 +222,30 @@
                     <feather-icon icon="ArrowUpIcon" />
                   </b-button>
                 </b-col>
-                <div
-                  v-for="(ak1, k1) in anagrup"
-                  :key="k1"
-                  @click="GetAnaKategori()"
-                  @click.stop
-                >
-                  <b-button
-                    v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-                    v-b-toggle.collapse-1
-                    variant="outline-warning"
-                    size="md"
-                    block
-                    class="mb-1"
-                    style="font-size: 11px"
-                    @click="KategoriGetir(ak1.Seviye, ak1.Adi ,ak1.Id)"
+                <b-row>
+                  <b-col
+                    v-for="(ak1, k1) in anagrup"
+                    :key="k1"
+                    cols="6"
+                    md="3"
+                    @click="GetAnaKategori()"
                     @click.stop
                   >
-                    {{ ak1.Adi }}
-                  </b-button>
-                </div>
+                    <b-button
+                      v-ripple.400="'rgba(255, 159, 67, 0.15)'"
+                      v-b-toggle.collapse-1
+                      variant="outline-warning"
+                      size="md"
+                      block
+                      class="mb-1"
+                      style="font-size: 11px"
+                      @click="KategoriGetir(ak1.Seviye, ak1.Adi ,ak1.Id)"
+                      @click.stop
+                    >
+                      {{ ak1.Adi }}
+                    </b-button>
+                  </b-col>
+                </b-row>
               </app-collapse-item>
             </app-collapse>
           </b-col>
@@ -307,7 +314,7 @@
         </b-row>
         <b-row class="border p-1">
           <b-col cols="4">
-            <!-- sdfds  -->
+          <!-- toplam tutar  -->
           </b-col>
           <b-col
             cols="5"
@@ -513,6 +520,7 @@ import AppCollapseItem from '@core/components/app-collapse/AppCollapseItem.vue'
 import * as adisyonApi from '@/api/adisyon'
 import { mapActions, mapGetters } from 'vuex'
 import Ripple from 'vue-ripple-directive'
+import ToastificationContent from '@core/components/toastification/ToastificationContent.vue'
 
 export default {
   components: {
@@ -673,6 +681,7 @@ export default {
     async AdisyonGetir() {
       await adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(reqa => {
         this.adisyondet = reqa.deger
+        console.log(this.adisyondet)
         if (this.adisyondet.length > 0) {
           this.adisyondet.forEach(element => {
             this.toplamadisyon += element.satirTutar
@@ -685,6 +694,55 @@ export default {
         this.urundet = resa.deger.filter(a => a.stokId === addet.stokId)['0']
       })
       this.$bvModal.show('urunDetay')
+    },
+    AdisyonUrunEkle(katAd, katId) {
+      const data = {
+        adet: 1,
+        birimFiyat: 0,
+        cariId: this.CariId,
+        iskOran: 0,
+        iskTutar: 0,
+        masaId: this.MasaId,
+        masterId: 0,
+        miktarStr: 0,
+        modul: 0,
+        mutfakId: 0,
+        porsiyon: 1,
+        refSira: 0,
+        rezervasyonId: 0,
+        saat: 0,
+        satDurumId: 0,
+        satirTutar: 0,
+        satisDurum: 0,
+        stokAd: katAd,
+        stokId: katId,
+        subeId: this.kullaniciSube(),
+        tarih: new Date().toISOString(),
+        urunBirim: 0,
+        urunDurum: 0,
+        urunNotu: 0,
+        userId: this.kullaniciId(),
+        yildiz: 0,
+
+      }
+      /*
+      MasaId: this.$route.params.MasaId,
+      AdisyonId: this.$route.params.AdisyonId,
+      CariId: this.$route.params.CariId,
+      KisiSayisi: this.$route.params.KisiSayisi,
+      */
+      adisyonApi.AdsUrunEkle(data).then(() => {
+        this.AdisyonGetir()
+        this.$toast({
+          component: ToastificationContent,
+          props: {
+            title: 'Ürün Ekleme',
+            text: 'Ürün Ekleme İşlemi Başarılı',
+            icon: 'CheckIcon',
+            variant: 'success',
+          },
+        })
+      })
     },
     urunKaydet(urundetx) {
       this.adisyondet.filter(a => a.stokId === urundetx.stokId)
@@ -719,4 +777,10 @@ export default {
 </script>
 
 <style>
+#yeniads h6 {
+  color: #3eb0b4;
+}
+#yeniads h5 {
+  font-size: small;
+}
 </style>
