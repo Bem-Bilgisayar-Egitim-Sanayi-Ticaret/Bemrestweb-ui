@@ -465,7 +465,7 @@ export default {
             .then(value => {
               if (value) {
                 this.masaId = masaIdb
-                if (this.restoSetKisiSayisi() === '0') {
+                if (this.restoSetKisiSayisi() === '1') {
                   this.$bvModal.show('kisisor')
                 } else {
                   adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(valt => {

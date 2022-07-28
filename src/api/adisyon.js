@@ -78,3 +78,24 @@ export function AdsUrunEkle(data) {
     data,
   })
 }
+
+export function MasaBosalt(masaId, adisyonId) {
+  return request({
+    url: `/api/adisyon/MasaBosalt?masaId=${masaId}&adisyonId=${adisyonId}`,
+    method: 'get',
+  })
+}
+
+export function MutfakYazdir(adisyonId, masaId, userId) {
+  return request({
+    url: `/api/adisyon/MutfakYazdir?masaId=${masaId}&adisyonId=${adisyonId}&userId=${userId}`,
+    method: 'get',
+  })
+}
+
+export function AdisyonYazdir(adisyonId, masaId, userId) {
+  return request({
+    url: `/api/adisyon/AdisyonYazdir?adisyonId=${adisyonId}&masaId=${masaId}&userId=${userId}`,
+    method: 'get',
+  })
+}

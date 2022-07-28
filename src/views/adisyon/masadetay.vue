@@ -232,12 +232,13 @@
                     @click.stop
                   >
                     <b-button
+                      id="stok"
                       v-ripple.400="'rgba(255, 159, 67, 0.15)'"
                       v-b-toggle.collapse-1
-                      variant="outline-warning"
+                      :variant="statusVariant(ak1.Seviye)"
                       size="md"
                       block
-                      class="mb-1"
+                      class="d-inline-block"
                       style="font-size: 11px"
                       @click="KategoriGetir(ak1.Seviye, ak1.Adi ,ak1.Id)"
                       @click.stop
@@ -394,6 +395,7 @@
               variant="outline-primary"
               size="md"
               block
+              @click="adisyonyaz()"
             >
               Adisyon Yazdır
             </b-button>
@@ -567,11 +569,21 @@ export default {
       urundet: [],
       toplamadisyon: 0,
       yeniadisyon: [],
+      yazilacak: [],
     }
   },
-  // mounted() {
-  //   this.userObj = auth.getUserObject()
-  // },
+  computed: {
+    statusVariant() {
+      const statusColor = {
+        G0: 'outline-warning',
+        G1: 'outline-warning',
+        G2: 'outline-warning',
+        G3: 'outline-warning',
+        S: 'danger',
+      }
+      return Seviye => statusColor[Seviye]
+    },
+  },
   mounted() {
     this.MekanListesi()
     this.MasaListesi()
@@ -653,6 +665,7 @@ export default {
     async GetIkinciKategori(kaAd, kaId) {
       await adisyonApi.getStokPanel1(kaAd, kaId, this.kullaniciSube()).then(reqs => {
         this.ikincigrup = reqs.deger
+        console.log(this.ikincigrup)
         this.birincigrup = kaAd
         this.anagrup = this.ikincigrup
       })
@@ -766,7 +779,19 @@ export default {
       return `${saat}`
     },
     cikis() {
+      if (this.adisyondet.length === 0) {
+        adisyonApi.MasaBosalt(this.MasaId, this.AdisyonId)
+      } else {
+        this.yazilacak = this.adisyondet.filter(x => x.yildiz === '*')
+        if (this.yazilacak.length > 0) {
+          adisyonApi.MutfakYazdir(this.AdisyonId, this.MasaId, this.kullaniciId())
+        }
+      }
       this.$router.push({ name: 'home' })
+    },
+    adisyonyaz() {
+      debugger
+      adisyonApi.AdisyonYazdir(this.AdisyonId, this.MasaId, this.kullaniciId())
     },
     logout() {
       this.storeLogout()
@@ -782,5 +807,8 @@ export default {
 }
 #yeniads h5 {
   font-size: small;
+}
+#stok {
+  height: 50px;
 }
 </style>
