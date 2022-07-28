@@ -49,6 +49,7 @@
         </b-col>
       </b-row>
     </b-card>
+    <!-- row1 -->
     <b-row class="pr-1 pl-1">
       <!-- Adisyon Masa Ürün Gezgini  -->
       <b-col
@@ -200,8 +201,37 @@
             cols="12"
             style="padding-right: 0px; padding-left: 0px;"
           >
-            <app-collapse class="accordion">
-              <app-collapse-item title="Ürün Kategorileri">
+            <div>
+              <b-button
+                v-b-toggle.panel
+                variant="primary"
+                block
+                style="text-align: center;"
+                @click="show = !show"
+              >
+                <span
+                  class="text-light"
+                  style="vertical-align: middle;"
+                >
+                  Ürün Kategorileri </span>
+                <feather-icon
+                  v-if="show"
+                  icon="MinusSquareIcon"
+                  class="ml-450 float-right"
+                  style="width: 24px; height: 24px;"
+                />
+                <feather-icon
+                  v-if="!show"
+                  icon="PlusSquareIcon"
+                  class="ml-450 float-right"
+                  style="width: 24px; height: 24px;"
+                />
+              </b-button>
+              <b-collapse
+                id="panel"
+                visible
+                title="Ürün Kategorileri"
+              >
                 <b-col class="pb-1 pt-1 text-left">
                   <b-button
                     v-ripple.400="'rgba(255, 255, 255, 0.15)'"
@@ -218,16 +248,18 @@
                     variant="primary"
                     size="sm"
                     class="btn-icon rounded-circle"
+                    @click="KategoriGeri()"
                   >
                     <feather-icon icon="ArrowUpIcon" />
                   </b-button>
                 </b-col>
-                <b-row>
+                <b-row style="padding-left:10px; padding-right: 10px">
                   <b-col
                     v-for="(ak1, k1) in anagrup"
                     :key="k1"
                     cols="6"
                     md="3"
+                    style="padding:5px;"
                     @click="GetAnaKategori()"
                     @click.stop
                   >
@@ -238,8 +270,8 @@
                       :variant="statusVariant(ak1.Seviye)"
                       size="md"
                       block
-                      class="d-inline-block"
-                      style="font-size: 11px"
+                      class="d-inline-block "
+                      style="font-size: 11px;"
                       @click="KategoriGetir(ak1.Seviye, ak1.Adi ,ak1.Id)"
                       @click.stop
                     >
@@ -247,8 +279,8 @@
                     </b-button>
                   </b-col>
                 </b-row>
-              </app-collapse-item>
-            </app-collapse>
+              </b-collapse>
+            </div>
           </b-col>
         </b-row>
       </b-col>
@@ -335,18 +367,20 @@
         </b-row>
       </b-col>
     </b-row>
+    <!-- row2 -->
     <b-row class="border">
       <!-- adisyon notu -->
       <b-col
         cols="12"
         md="6"
         class="bg-light"
-        style="padding-right: 0px"
+        style="margin-right: 3px; margin-left:3px"
       >
         <b-form-textarea
           id="textarea-no-resize"
           placeholder="Adisyon Notu"
           rows="3"
+          class="border mr-1 mt-1"
           no-resize
         />
       </b-col>
@@ -356,59 +390,67 @@
         md="6"
         class="bg-light"
       >
-        <b-row>
+        <b-row class="pt-1">
           <b-col
-            cols="12"
-            md="2"
-            class="pt-1"
+            cols="6"
+            md="3"
+            class="mb-1"
           >
             <b-button
+              id="butonSon"
               v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-              variant="outline-danger"
+              variant="success"
               size="md"
               block
+              style="margin-right: 0px; margin-left:6px"
             >
               Tutar Kapat
             </b-button>
           </b-col>
           <b-col
-            cols="12"
+            cols="6"
             md="3"
-            class="pt-1"
+            class="mb-1"
           >
             <b-button
+              id="butonSon"
               v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-              variant="outline-warning"
+              variant="warning"
               size="md"
               block
+              style="margin-right: 3px; margin-left:0px"
             >
               Ürünleri Kapat
             </b-button>
           </b-col>
           <b-col
-            cols="12"
+            cols="6"
             md="3"
-            class="pt-1"
+            class="mb-1"
           >
             <b-button
+              id="butonSon"
               v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-              variant="outline-primary"
+              variant="primary"
               size="md"
               block
+              style="margin-right: 0px; margin-left:6px"
               @click="adisyonyaz()"
             >
               Adisyon Yazdır
             </b-button>
           </b-col>
           <b-col
-            md="2"
-            cols="12"
-            class="pt-1"
+            md="3"
+            cols="6"
+            class="mb-1"
           >
             <b-button
+              id="butonSon"
               v-ripple.400="'rgba(255, 255, 255, 0.15)'"
               variant="danger"
               block
+              style="margin-right: 3px; margin-left:0px"
               @click="cikis()"
             >
               Çıkış
@@ -514,10 +556,10 @@
 
 <script>
 import {
-  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, BButtonGroup, VBModal, BFormTextarea, VBToggle, BFormInput,
+  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, BButtonGroup, VBModal, BFormTextarea, VBToggle, BFormInput, BCollapse,
 } from 'bootstrap-vue'
-import AppCollapse from '@core/components/app-collapse/AppCollapse.vue'
-import AppCollapseItem from '@core/components/app-collapse/AppCollapseItem.vue'
+// import AppCollapse from '@core/components/app-collapse/AppCollapse.vue'
+// import AppCollapseItem from '@core/components/app-collapse/AppCollapseItem.vue'
 // import * as auth from '@/utils/auth'
 import * as adisyonApi from '@/api/adisyon'
 import { mapActions, mapGetters } from 'vuex'
@@ -536,9 +578,10 @@ export default {
     BDropdownItem,
     BButtonGroup,
     BFormTextarea,
-    AppCollapse,
     BFormInput,
-    AppCollapseItem,
+    BCollapse,
+    // AppCollapse,
+    // AppCollapseItem,
   },
   directives: {
     Ripple,
@@ -570,15 +613,20 @@ export default {
       toplamadisyon: 0,
       yeniadisyon: [],
       yazilacak: [],
+      show: true,
+      aktifseviye: {
+        G0: ' ', G0Id: 0, G1: ' ', G1Id: 0, G2: ' ', G2Id: 0, G3: ' ', G3Id: 0,
+      },
+      seviye: 1,
     }
   },
   computed: {
     statusVariant() {
       const statusColor = {
-        G0: 'outline-warning',
-        G1: 'outline-warning',
-        G2: 'outline-warning',
-        G3: 'outline-warning',
+        G0: 'warning',
+        G1: 'warning',
+        G2: 'warning',
+        G3: 'warning',
         S: 'danger',
       }
       return Seviye => statusColor[Seviye]
@@ -625,36 +673,57 @@ export default {
       switch (katSev) {
         case 'G0':
           this.GetIkinciKategori(katAd, katId)
+          this.aktifseviye.G0 = katAd
+          this.aktifseviye.G0Id = katId
+          this.seviye = 1
           break
         case 'G1':
           this.GetUcuncuKategori(this.birincigrup, katAd, katId) // panel2
+          this.aktifseviye.G1 = katAd
+          this.aktifseviye.G1Id = katId
+          this.seviye = 2
           break
         case 'G2':
           this.GetDorduncuKategori(this.birincigrup, this.ikincigrup, katAd, katId) // panel3
+          this.aktifseviye.G2 = katAd
+          this.aktifseviye.G2Id = katId
+          this.seviye = 3
           break
         case 'G3':
           this.GetBesinciKategori(this.birincigrup, this.ikincigrup, this.ucuncugrup, katAd, katId) // panel4
+          this.aktifseviye.G3 = katAd
+          this.aktifseviye.G3Id = katId
+          this.seviye = 4
+          break
+        case 'S':
+          this.AdisyonUrunEkle(katAd, katId)
           break
         default:
           this.GetBesinciKategori(this.birincigrup, this.ikincigrup, this.ucuncugrup, katAd, katId)
       }
+      console.log(this.aktifseviye)
     },
-    KategoriGeri(katSev, katAd, katId) {
-      switch (katSev) {
-        case 'G0':
+    KategoriGeri() {
+      switch (this.seviye) {
+        case 1:
           this.GetAnaKategori()
+          this.seviye = 1
           break
-        case 'G1':
-          this.GetIkinciKategori(katAd, katId)
+        case 2:
+          this.GetIkinciKategori(this.aktifseviye.G0, this.aktifseviye.G0Id)
+          this.seviye = 1
           break
-        case 'G2':
-          this.GetUcuncuKategori(this.birincigrup, katAd, katId) // panel2
+        case 3:
+          this.GetUcuncuKategori(this.birincigrup, this.aktifseviye.G1, this.aktifseviye.G1Id) // panel2
+          this.seviye = 2
           break
-        case 'G3':
-          this.GetDorduncuKategori(this.birincigrup, this.ikincigrup['0'].Adi, katAd, katId) // panel3
+        case 4:
+          this.GetDorduncuKategori(this.birincigrup, this.ikincigrup, this.aktifseviye.G2, this.aktifseviye.G2Id) // panel3
+          this.seviye = 3
           break
         default:
-          this.GetBesinciKategori(this.birincigrup, this.ikincigrup['0'].Adi, this.ucuncugrup['0'].Adi, katAd, katId)
+          this.GetBesinciKategori(this.birincigrup, this.ikincigrup, this.ucuncugrup, this.aktifseviye.G3, this.aktifseviye.G3Id)
+          this.seviye = 0
       }
     },
     async GetAnaKategori() {
@@ -665,7 +734,6 @@ export default {
     async GetIkinciKategori(kaAd, kaId) {
       await adisyonApi.getStokPanel1(kaAd, kaId, this.kullaniciSube()).then(reqs => {
         this.ikincigrup = reqs.deger
-        console.log(this.ikincigrup)
         this.birincigrup = kaAd
         this.anagrup = this.ikincigrup
       })
@@ -716,26 +784,26 @@ export default {
         iskOran: 0,
         iskTutar: 0,
         masaId: this.MasaId,
-        masterId: 0,
-        miktarStr: 0,
-        modul: 0,
+        masterId: this.AdisyonId,
+        miktarStr: '',
+        modul: '',
         mutfakId: 0,
         porsiyon: 1,
         refSira: 0,
         rezervasyonId: 0,
-        saat: 0,
+        saat: null,
         satDurumId: 0,
         satirTutar: 0,
         satisDurum: 0,
         stokAd: katAd,
         stokId: katId,
         subeId: this.kullaniciSube(),
-        tarih: new Date().toISOString(),
-        urunBirim: 0,
+        tarih: null,
+        urunBirim: 'ADET',
         urunDurum: 0,
         urunNotu: 0,
         userId: this.kullaniciId(),
-        yildiz: 0,
+        yildiz: '*',
 
       }
       /*
@@ -811,4 +879,8 @@ export default {
 #stok {
   height: 50px;
 }
+#butonSon {
+  height: 50px;
+}
+
 </style>
