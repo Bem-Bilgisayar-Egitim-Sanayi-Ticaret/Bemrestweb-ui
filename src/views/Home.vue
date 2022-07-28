@@ -80,7 +80,7 @@
                 <b-col
                   v-for="(ma,i2) in masalistesi"
                   :key="i2"
-                  class="pr-0 pl-0 pb-0 border-bottom border-left"
+                  class="pr-0 pl-0 pb-0"
                   cols="4"
                   md="2"
                 >
@@ -90,7 +90,7 @@
                       v-ripple.400="'rgba(113, 102, 240, 0.15)'"
                       block
                       :variant="statusVariant(ma.Durum)"
-                      class="mt-0 mr-0 btn-block m-1"
+                      class="mt-0 mb-1"
                       @click="masaDetay(ma.Id)"
                     >
                       <b-row>
@@ -98,34 +98,51 @@
                           <feather-icon
                             v-if="ma.Durum === 'DOLU'"
                             icon="XSquareIcon"
-                            size="21"
-                            class="text-danger"
+                            size="32"
+                            class="text-light"
                           />
                           <feather-icon
                             v-if="ma.Durum === 'BOŞ'"
                             icon="CheckSquareIcon"
-                            size="21"
-                            class="text-success"
+                            size="32"
+                            class="text-primary"
+                          />
+                          <feather-icon
+                            v-if="ma.Durum === 'BİRLEŞİK'"
+                            icon="LinkIcon"
+                            size="32"
+                            class="text-warning"
                           />
                         </b-col>
-                        <b-col cols="12">
+                      </b-row>
+                      <b-row>
+                        <b-col>
                           {{ ma.Ad }} <br>
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col cols="12">
                           {{ ma.KisiSayisi }} Kişi <br>
 
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col
                           cols="12"
+                          style="font-size:11px;"
                         >
                           {{ ma.Durum }}
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col
-                          v-if="ma.Durum === 'DOLU'"
+                          v-if="ma.Durum === 'DOLU' || ma.Durum === 'BİRLEŞİK'"
                           cols="12"
                         >
                           Açılış: {{ strToTime(ma.AcilisZaman) }}
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col
                           v-if="ma.Durum === 'BOŞ'"
                           cols="12"
@@ -178,17 +195,16 @@
                 <b-col
                   v-for="(ma,i2) in masalst.filter(a => a.MekanId === mekanId)"
                   :key="i2"
-                  class="pr-0 pl-0 pb-0 border-bottom border-left"
+                  class="pr-0 pl-0 pb-0"
                   cols="4"
                   md="2"
                 >
                   <div class="demo-inline-spacing">
                     <b-button
                       id="masaId"
-                      v-ripple.400="'rgba(40, 199, 111, 0.15)'"
                       block
                       :variant="statusVariant(ma.Durum)"
-                      class="mt-0 mr-0 btn-block m-1"
+                      class="mt-0 mb-1"
                       @click="masaDetay(ma.Id)"
                     >
                       <b-row>
@@ -196,14 +212,20 @@
                           <feather-icon
                             v-if="ma.Durum === 'DOLU'"
                             icon="XSquareIcon"
-                            size="21"
-                            class="text-danger"
+                            size="32"
+                            class="text-light"
                           />
                           <feather-icon
                             v-if="ma.Durum === 'BOŞ'"
                             icon="CheckSquareIcon"
-                            size="21"
-                            class="text-success"
+                            size="32"
+                            class="text-danger"
+                          />
+                          <feather-icon
+                            v-if="ma.Durum === 'BİRLEŞİK'"
+                            icon="LinkIcon"
+                            size="32"
+                            class="text-warning"
                           />
                         </b-col>
                         <b-col cols="12">
@@ -219,7 +241,7 @@
                           {{ ma.Durum }}
                         </b-col>
                         <b-col
-                          v-if="ma.Durum === 'DOLU'"
+                          v-if="ma.Durum === 'DOLU' || ma.Durum === 'BİRLEŞİK'"
                           cols="12"
                         >
                           Açılış: {{ strToTime(ma.AcilisZaman) }}
@@ -375,8 +397,10 @@ export default {
   computed: {
     statusVariant() {
       const statusColor = {
-        BOŞ: 'flat-success',
-        DOLU: 'flat-danger',
+        BOŞ: 'success',
+        DOLU: 'danger',
+        BİRLEŞİK: 'primary',
+        ADİSYON: 'secondary',
       }
       return Durum => statusColor[Durum]
     },
@@ -428,6 +452,16 @@ export default {
         this.masalst = secilimasalst.deger.filter(a => a.MekanId === mekanId)
         this.dolusayi = this.masalistesi.filter(m => m.Durum === 'DOLU' && m.MekanId === mekanId).length
       })
+    },
+    adisyonYazdi(adisyonYazdildiMi, durum) {
+      if (adisyonYazdildiMi === 1 && durum === 'DOLU') {
+        return 'green'
+      } if (adisyonYazdildiMi === 0 && durum === 'DOLU') {
+        return 'white'
+      } if (durum === 'BİRLEŞİK') {
+        return 'darkcyan'
+      }
+      return 'white'
     },
     yenile() {
       // eslint-disable-next-line no-unused-expressions
@@ -535,9 +569,22 @@ export default {
 <style>
   #masaId {
     color: darkslateblue;
-    width:100%;
+    height: 130px;
   }
   #divbg {
     background-color:whitesmoke;
   }
+  .white {
+  color: white;
+}
+  .darkcyan {
+    color: darkcyan;
+  }
+  .green {
+  color: green;
+}
+
+  .white {
+  color: white;
+}
 </style>
