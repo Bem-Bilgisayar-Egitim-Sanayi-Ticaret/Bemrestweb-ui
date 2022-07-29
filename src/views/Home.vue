@@ -430,6 +430,7 @@ export default {
       masaId: 0,
       mekanId: 0,
       adisyonId: 0,
+      time: 0,
     }
   },
   computed: {
@@ -503,7 +504,7 @@ export default {
     },
     yenile() {
       // eslint-disable-next-line no-unused-expressions
-      setTimeout(() => {
+      this.time = setTimeout(() => {
         this.MasaListesi()
       }, 10000)
     },
@@ -614,6 +615,8 @@ export default {
     logout() {
       this.storeLogout()
       this.$router.push({ name: 'login' })
+      clearTimeout(this.time)
+      this.time = 0
     },
     strToTime(tm) {
       if (tm === undefined || tm === null) return tm
