@@ -219,7 +219,7 @@
                             v-if="ma.Durum === 'BOŞ'"
                             icon="CheckSquareIcon"
                             size="32"
-                            class="text-danger"
+                            class="text-primary"
                           />
                           <feather-icon
                             v-if="ma.Durum === 'BİRLEŞİK'"
@@ -228,24 +228,35 @@
                             class="text-warning"
                           />
                         </b-col>
-                        <b-col cols="12">
+                      </b-row>
+                      <b-row>
+                        <b-col>
                           {{ ma.Ad }} <br>
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col cols="12">
                           {{ ma.KisiSayisi }} Kişi <br>
 
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col
                           cols="12"
+                          style="font-size:11px;"
                         >
                           {{ ma.Durum }}
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col
                           v-if="ma.Durum === 'DOLU' || ma.Durum === 'BİRLEŞİK'"
                           cols="12"
                         >
                           Açılış: {{ strToTime(ma.AcilisZaman) }}
                         </b-col>
+                      </b-row>
+                      <b-row>
                         <b-col
                           v-if="ma.Durum === 'BOŞ'"
                           cols="12"
@@ -476,10 +487,11 @@ export default {
           const aid = this.masaadistop['0'].Id
           const cariIdb = this.masaadistop['0'].CariId
           const kisib = this.masaadistop['0'].KisiSayisi
+          const durum = this.masaadistop['0'].Durum
           this.$router.push({
             name: 'masa-detay',
             params: {
-              MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib,
+              MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
             },
           })
         } else if (this.masaadistop.length === 0) {
@@ -504,6 +516,7 @@ export default {
                 } else {
                   adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(valt => {
                     this.adisyonId = valt.deger.adisyonId
+                    const durum = valt.deger.Durum
                     this.$toast({
                       component: ToastificationContent,
                       props: {
@@ -516,7 +529,7 @@ export default {
                     this.$router.push({
                       name: 'masa-detay',
                       params: {
-                        MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1,
+                        MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1, durum,
                       },
                     })
                   })
@@ -531,6 +544,7 @@ export default {
     adsAc(masaIdb) {
       adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), this.kisisayisi).then(val => {
         this.adisyonId = val.deger.adisyonId
+        const durum = val.deger.Durum
         this.$toast({
           component: ToastificationContent,
           props: {
@@ -543,7 +557,7 @@ export default {
         this.$router.push({
           name: 'masa-detay',
           params: {
-            MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: this.kisisayisi,
+            MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: this.kisisayisi, durum,
           },
         })
       })

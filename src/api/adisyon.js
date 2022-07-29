@@ -86,6 +86,27 @@ export function MasaBosalt(masaId, adisyonId) {
   })
 }
 
+export function UygunMasaBul(subeId, anaMasaId) {
+  return request({
+    url: `/api/adisyon/BosBilesikMasaListesi?subeId=${subeId}&anaMasaId=${anaMasaId}`,
+    method: 'get',
+  })
+}
+
+export function MasaBirlestir(anaMasaId, yanMasaId) {
+  return request({
+    url: `/api/adisyon/MasaBirlestir?anaMasaId=${anaMasaId}&yanMasaId=${yanMasaId}`,
+    method: 'get',
+  })
+}
+
+export function MasaCoz(anaMasaId) {
+  return request({
+    url: `/api/adisyon/MasaCoz?anaMasaId=${anaMasaId}`,
+    method: 'get',
+  })
+}
+
 export function MutfakYazdir(adisyonId, masaId, userId) {
   return request({
     url: `/api/adisyon/MutfakYazdir?masaId=${masaId}&adisyonId=${adisyonId}&userId=${userId}`,

@@ -258,7 +258,6 @@ export default {
             resolve(false)
             return
           }
-          console.log(res.deger)
           const tokenType = 'Bearer'
           const token = (`${tokenType} ${res.deger.token}`)
           commit('SET_TOKEN', token)
@@ -289,7 +288,6 @@ export default {
           commit('SET_KULLANICISECILIDIL', res.deger.SeciliDil)
 
           loginApi.getRestoSettings().then(req => {
-            console.log(req)
             if (req.deger === null || req.deger === '') {
               reject(req.mesaj)
               resolve(false)

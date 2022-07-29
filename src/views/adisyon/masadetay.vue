@@ -169,11 +169,22 @@
             style="padding-right: 0px; padding-left:0px"
           >
             <b-button
+              v-if="Durum != 'BİRLEŞİK'"
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
               variant="outline-secondary"
               block
+              @click="uygunMasalar()"
             >
               Masa Birleştir
+            </b-button>
+            <b-button
+              v-if="Durum === 'BİRLEŞİK'"
+              v-ripple.400="'rgba(186, 191, 199, 0.15)'"
+              variant="outline-secondary"
+              block
+              @click="masaCoz()"
+            >
+              Masa Çöz
             </b-button>
           </b-col>
           <b-col
@@ -551,6 +562,41 @@
       </b-row>
 
     </b-modal>
+    <b-modal
+      id="uygunMasalar"
+      ok-only
+      ok-title="Kapat"
+      ok-variant="danger"
+      modal-class="modal-warning"
+      centered
+      title="Uygun Masalar"
+    >
+      <div class="demo-inline-spacing">
+        <b-row>
+          <b-col
+            v-for="(uym,u1) in uygunmasalar"
+            :key="u1"
+            cols="4"
+            md="2"
+          >
+            <b-button
+              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+              variant="primary"
+              size="sm"
+              block
+              class="m-1"
+              @click="masaBirlestir(uym.Id)"
+            >
+              <b-row>
+                <b-col cols="12">
+                  {{ uym.Ad }}
+                </b-col>
+              </b-row>
+            </b-button>
+          </b-col>
+        </b-row>
+      </div>
+    </b-modal>
   </div>
 </template>
 
@@ -598,6 +644,7 @@ export default {
       AdisyonId: this.$route.params.AdisyonId,
       CariId: this.$route.params.CariId,
       KisiSayisi: this.$route.params.KisiSayisi,
+      Durum: this.$route.params.Durum,
       masalst: [],
       masaadisyon: {},
       masaadisyonlar: [],
@@ -618,6 +665,8 @@ export default {
         G0: ' ', G0Id: 0, G1: ' ', G1Id: 0, G2: ' ', G2Id: 0, G3: ' ', G3Id: 0,
       },
       seviye: 1,
+      uygunmasalar: [],
+      masabir: [],
     }
   },
   computed: {
@@ -669,6 +718,8 @@ export default {
         this.masaadisyon = this.adisyon.filter(a => a.Id === this.AdisyonId)['0']
       })
     },
+
+    // #region Kategori İşlemleri
     KategoriGetir(katSev, katAd, katId) {
       switch (katSev) {
         case 'G0':
@@ -701,7 +752,6 @@ export default {
         default:
           this.GetBesinciKategori(this.birincigrup, this.ikincigrup, this.ucuncugrup, katAd, katId)
       }
-      console.log(this.aktifseviye)
     },
     KategoriGeri() {
       switch (this.seviye) {
@@ -759,10 +809,11 @@ export default {
         this.anagrup = this.besincigrup
       })
     },
+    // #endregion
+
     async AdisyonGetir() {
       await adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(reqa => {
         this.adisyondet = reqa.deger
-        console.log(this.adisyondet)
         if (this.adisyondet.length > 0) {
           this.adisyondet.forEach(element => {
             this.toplamadisyon += element.satirTutar
@@ -834,6 +885,17 @@ export default {
       })
       this.$bvModal.show('modal-primary')
     },
+    uygunMasalar() {
+      adisyonApi.UygunMasaBul(this.kullaniciSube(), this.MasaId).then(uygunmasa => {
+        this.uygunmasalar = uygunmasa.deger
+      })
+      this.$bvModal.show('uygunMasalar')
+    },
+    masaBirlestir(yanMasaId) {
+      adisyonApi.MasaBirlestir(this.MasaId, yanMasaId).then(mbir => {
+        this.masabir = mbir.deger
+      })
+    },
     async yeniAdisyonEkle() {
       await adisyonApi.yeniAdisyonAc(this.MasaId, this.kullaniciSube(), this.CariId, this.kullaniciId(), this.KisiSayisi).then(() => {
         this.AdisyonGetir()
@@ -858,7 +920,6 @@ export default {
       this.$router.push({ name: 'home' })
     },
     adisyonyaz() {
-      debugger
       adisyonApi.AdisyonYazdir(this.AdisyonId, this.MasaId, this.kullaniciId())
     },
     logout() {
