@@ -26,7 +26,7 @@
           >
             <template
               #button-content
-              class="btn-primary btn-block"
+              class="btn-block bg-dark"
             >
               <span class="mr-1"> {{ kullaniciAdi() }} </span>
               <b-avatar
@@ -36,13 +36,11 @@
                 :src="require('@/assets/images/portrait/small/avatar-s-8.jpg')"
               />
             </template>
-            <b-dropdown-item>
-              Masalar
-            </b-dropdown-item>
-            <b-dropdown-item>
-              Yerler
-            </b-dropdown-item>
             <b-dropdown-item @click="logout()">
+              <feather-icon
+                class="text-danger"
+                icon="XIcon"
+              />
               Çıkış
             </b-dropdown-item>
           </b-dropdown>
@@ -58,6 +56,7 @@
           fill
           pills
         >
+          <!-- TÜM MASALAR -->
           <b-tab
             @click="MasaListesi()"
           >
@@ -89,8 +88,8 @@
                       id="masaId"
                       v-ripple.400="'rgba(113, 102, 240, 0.15)'"
                       block
-                      :variant="statusVariant(ma.Durum)"
-                      class="mt-0 mb-1"
+                      :variant="statusVariant(ma.AdisyonYazildi == 1 ? 'ADİSYON' : ma.Durum)"
+                      class="mt-0 mb-1 mr-0 ml-1 pl-0 pr-0"
                       @click="masaDetay(ma.Id)"
                     >
                       <b-row>
@@ -128,16 +127,9 @@
                       </b-row>
                       <b-row>
                         <b-col
-                          cols="12"
-                          style="font-size:11px;"
-                        >
-                          {{ ma.Durum }}
-                        </b-col>
-                      </b-row>
-                      <b-row>
-                        <b-col
                           v-if="ma.Durum === 'DOLU' || ma.Durum === 'BİRLEŞİK'"
                           cols="12"
+                          style="font-size:11px;"
                         >
                           Açılış: {{ strToTime(ma.AcilisZaman) }}
                         </b-col>
@@ -146,8 +138,27 @@
                         <b-col
                           v-if="ma.Durum === 'BOŞ'"
                           cols="12"
+                          style="font-size:11px;"
                         >
                           Açılış: 00:00
+                        </b-col>
+                      </b-row>
+                      <b-row>
+                        <b-col
+                          v-if="ma.Durum === 'DOLU'"
+                          cols="12"
+                          style="font-size:11px;"
+                        >
+                          Son Sipariş : {{ timeDiff(ma.SonSiparisZaman) }}
+                        </b-col>
+                      </b-row>
+                      <b-row>
+                        <b-col
+                          v-if="ma.Durum === 'BOŞ' || ma.Durum === 'BİRLEŞİK'"
+                          cols="12"
+                          style="font-size:11px;"
+                        >
+                          Son Sipariş: 00:00
                         </b-col>
                       </b-row>
                     </b-button>
@@ -157,13 +168,15 @@
               <b-row class="border-top mt-2">
                 <b-col
                   cols="8"
-                  class="text-right pr-0 pt-1 pb-1"
+                  md="10"
+                  class="text-right text-primary text-wight-bold pr-0 pt-1 pb-1"
                 >
-                  Adisyon Toplamı:
+                  Adisyonlar Toplamı:
                 </b-col>
                 <b-col
                   v-model="adisyontoplam"
                   cols="4"
+                  md="2"
                   class="text-danger pt-1 pb-1"
                 >
                   {{ Number(adisyontoplam).toLocaleString('tr-TR', {
@@ -174,6 +187,7 @@
               </b-row>
             </div>
           </b-tab>
+          <!-- Mekan Detay -->
           <b-tab
             v-for="(mas,i3) in mekanlistesi"
             :key="i3"
@@ -203,8 +217,8 @@
                     <b-button
                       id="masaId"
                       block
-                      :variant="statusVariant(ma.Durum)"
-                      class="mt-0 mb-1"
+                      :variant="statusVariant(ma.AdisyonYazildi == 1 ? 'ADİSYON' : ma.Durum)"
+                      class="mt-0 mb-1 mr-0 ml-1 pl-0 pr-0"
                       @click="masaDetay(ma.Id)"
                     >
                       <b-row>
@@ -242,16 +256,9 @@
                       </b-row>
                       <b-row>
                         <b-col
-                          cols="12"
-                          style="font-size:11px;"
-                        >
-                          {{ ma.Durum }}
-                        </b-col>
-                      </b-row>
-                      <b-row>
-                        <b-col
                           v-if="ma.Durum === 'DOLU' || ma.Durum === 'BİRLEŞİK'"
                           cols="12"
+                          style="font-size:11px;"
                         >
                           Açılış: {{ strToTime(ma.AcilisZaman) }}
                         </b-col>
@@ -260,8 +267,27 @@
                         <b-col
                           v-if="ma.Durum === 'BOŞ'"
                           cols="12"
+                          style="font-size:11px;"
                         >
                           Açılış: 00:00
+                        </b-col>
+                      </b-row>
+                      <b-row>
+                        <b-col
+                          v-if="ma.Durum === 'DOLU'"
+                          cols="12"
+                          style="font-size:11px;"
+                        >
+                          Son Sipariş : {{ timeDiff(ma.SonSiparisZaman) }}
+                        </b-col>
+                      </b-row>
+                      <b-row>
+                        <b-col
+                          v-if="ma.Durum === 'BOŞ' || ma.Durum === 'BİRLEŞİK'"
+                          cols="12"
+                          style="font-size:11px;"
+                        >
+                          Son Sipariş: 00:00
                         </b-col>
                       </b-row>
                     </b-button>
@@ -367,6 +393,7 @@ import * as adisyonApi from '@/api/adisyon'
 import { mapActions, mapGetters } from 'vuex'
 import Ripple from 'vue-ripple-directive'
 import ToastificationContent from '@core/components/toastification/ToastificationContent.vue'
+import moment from 'moment'
 
 export default {
   components: {
@@ -495,47 +522,66 @@ export default {
             },
           })
         } else if (this.masaadistop.length === 0) {
-          // yeni adisyon açılacak
-          this.$bvModal.msgBoxConfirm('Yeni adisyon açılacak. Emin misiniz?', {
-            title: 'Yeni Adisyon Aç',
-            size: 'md',
-            buttonSize: 'md',
-            okVariant: 'success',
-            okTitle: 'Evet',
-            cancelTitle: 'Hayır',
-            footerClass: 'p-2',
-            hideHeaderClose: true,
-            noCloseOnBackdrop: true,
-            centered: true,
-          })
-            .then(value => {
-              if (value) {
-                this.masaId = masaIdb
-                if (this.restoSetKisiSayisi() === '1') {
-                  this.$bvModal.show('kisisor')
-                } else {
-                  adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(valt => {
-                    this.adisyonId = valt.deger.adisyonId
-                    const durum = valt.deger.Durum
-                    this.$toast({
-                      component: ToastificationContent,
-                      props: {
-                        title: 'Adisyon Açma',
-                        text: 'Adisyon Açıldı.',
-                        icon: 'CheckIcon',
-                        variant: 'success',
-                      },
-                    })
-                    this.$router.push({
-                      name: 'masa-detay',
-                      params: {
-                        MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1, durum,
-                      },
-                    })
-                  })
-                }
+          if (this.masalistesi.filter(m => m.Id === masaIdb)['0'].Durum === 'BİRLEŞİK') {
+            // Birleşik Masa Ana Masayı bul onun adisyonunu aç
+            adisyonApi.AnaMasaBul(masaIdb).then(ret => {
+              if (ret.sonuc) {
+                const msId = ret.deger['0'].MasaId
+                const aid = ret.deger['0'].Id
+                const cariIdb = ret.deger['0'].CariId
+                const kisib = ret.deger['0'].KisiSayisi
+                const durum = ret.deger['0'].Durum
+                this.$router.push({
+                  name: 'masa-detay',
+                  params: {
+                    MasaId: msId, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
+                  },
+                })
               }
             })
+          } else {
+          // yeni adisyon açılacak
+            this.$bvModal.msgBoxConfirm('Yeni adisyon açılacak. Emin misiniz?', {
+              title: 'Yeni Adisyon Aç',
+              size: 'md',
+              buttonSize: 'md',
+              okVariant: 'success',
+              okTitle: 'Evet',
+              cancelTitle: 'Hayır',
+              footerClass: 'p-2',
+              hideHeaderClose: true,
+              noCloseOnBackdrop: true,
+              centered: true,
+            })
+              .then(value => {
+                if (value) {
+                  this.masaId = masaIdb
+                  if (this.restoSetKisiSayisi() === '1') {
+                    this.$bvModal.show('kisisor')
+                  } else {
+                    adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(valt => {
+                      this.adisyonId = valt.deger.adisyonId
+                      const durum = valt.deger.Durum
+                      this.$toast({
+                        component: ToastificationContent,
+                        props: {
+                          title: 'Adisyon Açma',
+                          text: 'Adisyon Açıldı.',
+                          icon: 'CheckIcon',
+                          variant: 'success',
+                        },
+                      })
+                      this.$router.push({
+                        name: 'masa-detay',
+                        params: {
+                          MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1, durum,
+                        },
+                      })
+                    })
+                  }
+                }
+              })
+          }
         } else {
           this.$bvModal.show('modal-adisyonsec')
         }
@@ -575,6 +621,11 @@ export default {
       let saat = ''
       saat = tm.substring(11, 16)
       return `${saat}`
+    },
+    timeDiff(sstm) {
+      moment.locale('tr')
+      const ms = moment(sstm).fromNow()
+      return ms
     },
   },
 }

@@ -36,13 +36,11 @@
                 :src="require('@/assets/images/portrait/small/avatar-s-8.jpg')"
               />
             </template>
-            <b-dropdown-item>
-              Masalar
-            </b-dropdown-item>
-            <b-dropdown-item>
-              Yerler
-            </b-dropdown-item>
             <b-dropdown-item @click="logout()">
+              <feather-icon
+                class="text-danger"
+                icon="XIcon"
+              />
               Çıkış
             </b-dropdown-item>
           </b-dropdown>
@@ -141,8 +139,9 @@
           >
             <b-button
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
-              variant="outline-secondary"
+              variant="success"
               block
+              :disabled="masaadisyon.AnaMasa"
               @click="yeniAdisyonEkle()"
             >
               Yeni Adisyon
@@ -156,8 +155,9 @@
           >
             <b-button
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
-              variant="outline-secondary"
+              variant="primary"
               block
+              @click="uydunMasalarDegisim()"
             >
               Masa Değiştir
             </b-button>
@@ -169,18 +169,18 @@
             style="padding-right: 0px; padding-left:0px"
           >
             <b-button
-              v-if="Durum != 'BİRLEŞİK'"
+              v-if="Durum != 'BİRLEŞİK' && !masaadisyon.AnaMasa "
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
-              variant="outline-secondary"
+              variant="danger"
               block
               @click="uygunMasalar()"
             >
               Masa Birleştir
             </b-button>
             <b-button
-              v-if="Durum === 'BİRLEŞİK'"
+              v-if="Durum === 'BİRLEŞİK' || masaadisyon.AnaMasa "
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
-              variant="outline-secondary"
+              variant="danger"
               block
               @click="masaCoz()"
             >
@@ -195,7 +195,7 @@
           >
             <b-button
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
-              variant="outline-secondary"
+              variant="dark"
               block
             >
               Ürünleri Taşı
@@ -281,7 +281,7 @@
                       :variant="statusVariant(ak1.Seviye)"
                       size="md"
                       block
-                      class="d-inline-block "
+                      class="d-inline-block pl-0 pr-0"
                       style="font-size: 11px;"
                       @click="KategoriGetir(ak1.Seviye, ak1.Adi ,ak1.Id)"
                       @click.stop
@@ -316,15 +316,30 @@
           </b-col>
           <b-col
             cols="3"
-            class="border"
+            class="border pr-0 pl-0"
           >
-            <label class="float-right pr-1 pt-2 h6 text-danger"> .00 </label>
+            <b-button
+              :variant="masaadisyon.AnaMasa ? 'primary' : 'success'"
+              class="center d-block pr-0 pl-0"
+              block
+              style="height: 80px;"
+            >
+              <feather-icon
+                v-if="!masaadisyon.AnaMasa"
+                icon="CoffeeIcon"
+              />
+              <feather-icon
+                v-if="masaadisyon.AnaMasa"
+                icon="LinkIcon"
+              />
+              {{ masaadisyon.AnaMasa === true ? 'BİRLEŞİK' : 'DOLU' }}
+            </b-button>
           </b-col>
         </b-row>
         <b-row
           v-for="(addet, ad1) in adisyondet"
           :key="ad1"
-          class="pt-1 pb-1"
+          class="pt-1"
           @click="urunDetay(addet)"
         >
           <b-col
@@ -343,42 +358,42 @@
             cols="3"
             md="3"
           >
-            <label class="text-left text-danger h6"> {{ Number(addet.satirTutar).toLocaleString('tr-TR', {
+            <label class="float-right text-danger h6"> {{ Number(addet.satirTutar).toLocaleString('tr-TR', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2
-            }) }} ₺ </label>
+            }) }} TL </label>
           </b-col>
           <b-col
-            v-if="addet.urunNotu != ''"
+            v-if="addet.urunNotu != 0"
             cols="12"
             md="12"
           >
             <label class="text-left ml-2"> Not: {{ addet.urunNotu }} </label>
           </b-col>
         </b-row>
-        <b-row class="border p-1">
+        <b-row class="border-top pt-1">
           <b-col cols="4">
           <!-- toplam tutar  -->
           </b-col>
           <b-col
             cols="5"
-            class="text-right text-primary h5 border-right"
+            class="text-right text-primary h5"
           >
             Toplam Tutar :
           </b-col>
           <b-col
             cols="3"
-            class="text-left"
+            class="text-right"
           >
             <label class="text-left text-dark h6"> {{ Number(toplamadisyon).toLocaleString('tr-TR', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2
-            }) }} ₺ </label>
+            }) }} TL </label>
           </b-col>
         </b-row>
       </b-col>
     </b-row>
-    <!-- row2 -->
+    <!-- Adisyon Notu, Tutar Kapat,  -->
     <b-row class="border">
       <!-- adisyon notu -->
       <b-col
@@ -389,6 +404,7 @@
       >
         <b-form-textarea
           id="textarea-no-resize"
+          v-model="urunNotu"
           placeholder="Adisyon Notu"
           rows="3"
           class="border mr-1 mt-1"
@@ -402,7 +418,7 @@
         class="bg-light"
       >
         <b-row class="pt-1">
-          <b-col
+          <!-- <b-col
             cols="6"
             md="3"
             class="mb-1"
@@ -417,8 +433,8 @@
             >
               Tutar Kapat
             </b-button>
-          </b-col>
-          <b-col
+          </b-col> -->
+          <!-- <b-col
             cols="6"
             md="3"
             class="mb-1"
@@ -433,16 +449,16 @@
             >
               Ürünleri Kapat
             </b-button>
-          </b-col>
+          </b-col> -->
           <b-col
             cols="6"
-            md="3"
+            md="6"
             class="mb-1"
           >
             <b-button
               id="butonSon"
               v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-              variant="primary"
+              variant="success"
               size="md"
               block
               style="margin-right: 0px; margin-left:6px"
@@ -452,7 +468,7 @@
             </b-button>
           </b-col>
           <b-col
-            md="3"
+            md="6"
             cols="6"
             class="mb-1"
           >
@@ -470,6 +486,7 @@
         </b-row>
       </b-col>
     </b-row>
+    <!-- Masa Açık Başka Adisyonlar Modal -->
     <b-modal
       id="modal-primary"
       ok-only
@@ -506,14 +523,15 @@
         </b-row>
       </div>
     </b-modal>
+    <!-- Ürün Detay Modal -->
     <b-modal
       id="urunDetay"
       ok-only
       ok-title="Ürün Güncelle"
-      ok-variant="flat-success"
+      ok-variant="success"
       modal-class="modal-warning"
       centered
-      size="md"
+      size="lg"
       title="Ürün Detay"
       @ok="urunKaydet(urundet)"
     >
@@ -560,8 +578,52 @@
           />
         </b-col>
       </b-row>
-
+      <b-row class="mt-1">
+        <b-col cols="6">
+          <b-form-textarea
+            id="textarea-no-resize"
+            v-model="urunAciklama"
+            placeholder="Ürün Notu"
+            rows="3"
+            class="border-primary mr-1"
+            no-resize
+          />
+        </b-col>
+        <b-col
+          cols="3"
+          class="pl-0 pr-0"
+        >
+          <b-button
+            variant="primary"
+            block
+          >
+            <feather-icon
+              icon="SmileIcon"
+              class="mr-50"
+              size="18"
+            />
+            İkram
+          </b-button>
+        </b-col>
+        <b-col
+          cols="3"
+          class="pl-1 pr-0"
+        >
+          <b-button
+            variant="danger"
+            block
+          >
+            <feather-icon
+              icon="XCircleIcon"
+              class="mr-50"
+              size="18"
+            />
+            İptal
+          </b-button>
+        </b-col>
+      </b-row>
     </b-modal>
+    <!-- Masa Birleştir Modal  -->
     <b-modal
       id="uygunMasalar"
       ok-only
@@ -571,31 +633,81 @@
       centered
       title="Uygun Masalar"
     >
-      <div class="demo-inline-spacing">
-        <b-row>
-          <b-col
-            v-for="(uym,u1) in uygunmasalar"
-            :key="u1"
-            cols="4"
-            md="2"
+      <b-row>
+        <b-col cols="6">
+          <h5 class="text-danger">
+            Birleştirilecek Masa :
+          </h5>
+        </b-col>
+        <b-col cols="6">
+          <h5> {{ masaadisyon.MasaAdi }} </h5>
+        </b-col>
+      </b-row>
+      <b-row>
+        <b-col
+          v-for="(uym,u1) in uygunmasalar"
+          :key="u1"
+          cols="4"
+          md="3"
+          style="padding:2px; "
+        >
+          <b-button
+            v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+            variant="primary"
+            size="sm"
+            block
+            class="m-1"
+            style="width:100px; height:60px;"
+            @click="masaBirlestir(uym.Id)"
           >
-            <b-button
-              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-              variant="primary"
-              size="sm"
-              block
-              class="m-1"
-              @click="masaBirlestir(uym.Id)"
-            >
-              <b-row>
-                <b-col cols="12">
-                  {{ uym.Ad }}
-                </b-col>
-              </b-row>
-            </b-button>
-          </b-col>
-        </b-row>
-      </div>
+            {{ uym.Ad }}
+          </b-button>
+        </b-col>
+      </b-row>
+    </b-modal>
+    <!-- Masa Değiştir Modal  -->
+    <b-modal
+      id="uygunMasalarDegisim"
+      ok-only
+      ok-title="Kapat"
+      ok-variant="danger"
+      modal-class="modal-warning"
+      centered
+      title="Uygun Masalar"
+    >
+      <!-- <div class="demo-inline-spacing"> -->
+      <b-row>
+        <b-col cols="6">
+          <h5 class="text-danger">
+            Değişim Yapılacak Masa :
+          </h5>
+        </b-col>
+        <b-col cols="6">
+          <h5> {{ masaadisyon.MasaAdi }} </h5>
+        </b-col>
+      </b-row>
+      <b-row>
+        <b-col
+          v-for="(uydm,u1) in degisimeuygun"
+          :key="u1"
+          cols="4"
+          md="3"
+          style="padding:2px; "
+        >
+          <b-button
+            v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+            variant="primary"
+            size="sm"
+            block
+            class="m-1"
+            style="width:100px; height:60px;"
+            @click="masaDegistir(uydm.Id)"
+          >
+            {{ uydm.Ad }}
+          </b-button>
+        </b-col>
+      </b-row>
+      <!-- </div> -->
     </b-modal>
   </div>
 </template>
@@ -611,6 +723,7 @@ import * as adisyonApi from '@/api/adisyon'
 import { mapActions, mapGetters } from 'vuex'
 import Ripple from 'vue-ripple-directive'
 import ToastificationContent from '@core/components/toastification/ToastificationContent.vue'
+import FeatherIcon from '@/@core/components/feather-icon/FeatherIcon.vue'
 
 export default {
   components: {
@@ -626,6 +739,7 @@ export default {
     BFormTextarea,
     BFormInput,
     BCollapse,
+    FeatherIcon,
     // AppCollapse,
     // AppCollapseItem,
   },
@@ -667,15 +781,18 @@ export default {
       seviye: 1,
       uygunmasalar: [],
       masabir: [],
+      degisimeuygun: [],
+      urunNotu: '',
     }
   },
   computed: {
     statusVariant() {
       const statusColor = {
-        G0: 'warning',
-        G1: 'warning',
-        G2: 'warning',
-        G3: 'warning',
+        G0: 'secondary',
+        G1: 'secondary',
+        G2: 'secondary',
+        G3: 'secondary',
+        G00: 'warning',
         S: 'danger',
       }
       return Seviye => statusColor[Seviye]
@@ -716,11 +833,13 @@ export default {
       await adisyonApi.getMasaAdisyon(this.MasaId).then(res => {
         this.adisyon = res.deger
         this.masaadisyon = this.adisyon.filter(a => a.Id === this.AdisyonId)['0']
+        console.log(this.masaadisyon)
       })
     },
 
     // #region Kategori İşlemleri
     KategoriGetir(katSev, katAd, katId) {
+      debugger
       switch (katSev) {
         case 'G0':
           this.GetIkinciKategori(katAd, katId)
@@ -857,12 +976,6 @@ export default {
         yildiz: '*',
 
       }
-      /*
-      MasaId: this.$route.params.MasaId,
-      AdisyonId: this.$route.params.AdisyonId,
-      CariId: this.$route.params.CariId,
-      KisiSayisi: this.$route.params.KisiSayisi,
-      */
       adisyonApi.AdsUrunEkle(data).then(() => {
         this.AdisyonGetir()
         this.$toast({
@@ -891,9 +1004,39 @@ export default {
       })
       this.$bvModal.show('uygunMasalar')
     },
+    uydunMasalarDegisim() {
+      adisyonApi.UygunMasaBul(this.kullaniciSube(), this.MasaId).then(uygundmasa => {
+        this.degisimeuygun = uygundmasa.deger
+      })
+      this.$bvModal.show('uygunMasalarDegisim')
+    },
     masaBirlestir(yanMasaId) {
       adisyonApi.MasaBirlestir(this.MasaId, yanMasaId).then(mbir => {
         this.masabir = mbir.deger
+        this.$toast({
+          component: ToastificationContent,
+          props: {
+            title: 'Masa Birleştirme',
+            text: 'Masa Birleştirme İşlemi Başarılı',
+            icon: 'CheckIcon',
+            variant: 'success',
+          },
+        })
+        this.$router.push({ name: 'home' })
+      })
+    },
+    masaDegistir(yMasaId) {
+      adisyonApi.MasaDegistir(this.MasaId, this.AdisyonId, yMasaId).then(() => {
+        this.$toast({
+          component: ToastificationContent,
+          props: {
+            title: 'Masa Değiştirme',
+            text: 'Masa Değiştirme İşlemi Başarılı',
+            icon: 'CheckIcon',
+            variant: 'success',
+          },
+        })
+        this.$router.push({ name: 'home' })
       })
     },
     async yeniAdisyonEkle() {
