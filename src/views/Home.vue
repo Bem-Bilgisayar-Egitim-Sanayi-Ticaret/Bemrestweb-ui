@@ -506,7 +506,7 @@ export default {
       // eslint-disable-next-line no-unused-expressions
       this.time = setTimeout(() => {
         this.MasaListesi()
-      }, 10000)
+      }, 5000)
     },
     async masaDetay(masaIdb) {
       await adisyonApi.getMasaAdisyon(masaIdb).then(masadet => {

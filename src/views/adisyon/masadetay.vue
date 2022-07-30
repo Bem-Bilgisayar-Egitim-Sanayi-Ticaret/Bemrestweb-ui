@@ -343,14 +343,14 @@
           @click="urunDetay(addet)"
         >
           <b-col
-            cols="3"
-            md="3"
+            cols="2"
+            md="2"
           >
-            <label class="text-left h6 ml-2"> {{ addet.adet }} </label> x <label class="text-left h6"> {{ addet.porsiyon }} </label>
+            <label class="text-left h6"> {{ addet.adet }} </label> x <label class="text-left h6"> {{ addet.porsiyon }} </label>
           </b-col>
           <b-col
-            cols="6"
-            md="6"
+            cols="7"
+            md="7"
           >
             <label class="text-center h6"> {{ addet.stokAd }} </label>
           </b-col>
@@ -364,7 +364,7 @@
             }) }} TL </label>
           </b-col>
           <b-col
-            v-if="addet.urunNotu != 0"
+            v-if="addet.urunNotu != ''"
             cols="12"
             md="12"
           >
@@ -404,7 +404,7 @@
       >
         <b-form-textarea
           id="textarea-no-resize"
-          v-model="urunNotu"
+          v-model="adisyonNotu"
           placeholder="Adisyon Notu"
           rows="3"
           class="border mr-1 mt-1"
@@ -526,14 +526,14 @@
     <!-- Ürün Detay Modal -->
     <b-modal
       id="urunDetay"
-      ok-only
+      cancel-title="Kapat"
       ok-title="Ürün Güncelle"
       ok-variant="success"
       modal-class="modal-warning"
       centered
       size="lg"
       title="Ürün Detay"
-      @ok="urunKaydet(urundet)"
+      @ok="AdisyonUrunGuncelle(urundet)"
     >
 
       <b-row>
@@ -548,7 +548,7 @@
             Adet
           </h6>
           {{ urundet.adet }}
-          <b-button-group class="ml-1">
+          <b-button-group class="ml-2">
             <b-button
               v-model="urundet.adet"
               v-ripple.400="'rgba(113, 102, 240, 0.15)'"
@@ -572,17 +572,37 @@
         <b-col cols="3">
           <h6>Porsiyon</h6>
           <b-form-input
+            v-model="urunPorsiyon"
             size="sm"
             class="border-primary"
-            :value="urundet.porsiyon"
           />
+        </b-col>
+      </b-row>
+      <b-row
+        v-if="urunozellikleri.length != 0"
+        class="mt-2"
+      >
+        <b-col
+          v-for="(uo, uo1) in urunozellikleri"
+          :key="uo1"
+          cols="4"
+          class="p1-0 pr-0"
+        >
+          <b-button
+            variant="secondary"
+            block
+            size="sm"
+            @click="ozellikSec(uo)"
+          >
+            {{ uo }}
+          </b-button>
         </b-col>
       </b-row>
       <b-row class="mt-1">
         <b-col cols="6">
           <b-form-textarea
             id="textarea-no-resize"
-            v-model="urunAciklama"
+            v-model="urunNotuAciklama"
             placeholder="Ürün Notu"
             rows="3"
             class="border-primary mr-1"
@@ -612,6 +632,7 @@
           <b-button
             variant="danger"
             block
+            @click="IptalNedenListesi()"
           >
             <feather-icon
               icon="XCircleIcon"
@@ -709,6 +730,38 @@
       </b-row>
       <!-- </div> -->
     </b-modal>
+    <!-- Ürün İptal Et  -->
+    <b-modal
+      id="iptalneden"
+      ok-only
+      ok-title="Kapat"
+      ok-variant="danger"
+      modal-class="modal-danger"
+      centered
+      title="İptal Neden Listesi"
+    >
+      <b-row>
+        <b-col
+          v-for="(ipn,ipn1) in iptalnedenlist"
+          :key="ipn1"
+          cols="4"
+          md="3"
+          style="padding:2px; "
+        >
+          <b-button
+            v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+            variant="primary"
+            size="sm"
+            block
+            class="m-1"
+            style="width:100px; height:60px;"
+            @click="iptalEt(ipn.IptalId)"
+          >
+            {{ ipn.IptalAd }}
+          </b-button>
+        </b-col>
+      </b-row>
+    </b-modal>
   </div>
 </template>
 
@@ -763,6 +816,7 @@ export default {
       masaadisyon: {},
       masaadisyonlar: [],
       adisyon: [],
+      adisyonNotu: '',
       anagrup: [],
       birincigrup: [],
       ikincigrup: [],
@@ -782,7 +836,12 @@ export default {
       uygunmasalar: [],
       masabir: [],
       degisimeuygun: [],
-      urunNotu: '',
+      urunozellikleri: [],
+      urunNotuAciklama: '',
+      urunPorsiyon: 1,
+      iptalnedenlist: [],
+      urunlist: [],
+      iptalId: 1,
     }
   },
   computed: {
@@ -796,6 +855,19 @@ export default {
         S: 'danger',
       }
       return Seviye => statusColor[Seviye]
+    },
+  },
+  watch: {
+    adisyondet: {
+      handler(newVal) {
+        if (this.adisyondet.length > 0) {
+          this.toplamadisyon = 0
+          newVal.forEach(element => {
+            this.toplamadisyon += element.satirTutar
+          })
+        }
+      },
+      deep: true,
     },
   },
   mounted() {
@@ -833,13 +905,11 @@ export default {
       await adisyonApi.getMasaAdisyon(this.MasaId).then(res => {
         this.adisyon = res.deger
         this.masaadisyon = this.adisyon.filter(a => a.Id === this.AdisyonId)['0']
-        console.log(this.masaadisyon)
       })
     },
 
     // #region Kategori İşlemleri
     KategoriGetir(katSev, katAd, katId) {
-      debugger
       switch (katSev) {
         case 'G0':
           this.GetIkinciKategori(katAd, katId)
@@ -933,19 +1003,70 @@ export default {
     async AdisyonGetir() {
       await adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(reqa => {
         this.adisyondet = reqa.deger
-        if (this.adisyondet.length > 0) {
-          this.adisyondet.forEach(element => {
-            this.toplamadisyon += element.satirTutar
-          })
-        }
       })
     },
     urunDetay(addet) {
       adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(resa => {
         this.urundet = resa.deger.filter(a => a.stokId === addet.stokId)['0']
+        this.urunNotuAciklama = this.urundet.urunNotu
+        this.urunOzellik(addet.stokId)
       })
       this.$bvModal.show('urunDetay')
     },
+    urunOzellik(stokId) {
+      adisyonApi.UrunOzellik(stokId).then(urnozlk => {
+        this.urunozellikleri = urnozlk.deger
+      })
+    },
+    ozellikSec(ozellikAdi) {
+      this.urunNotuAciklama += `${ozellikAdi}, `
+    },
+
+    IptalNedenListesi() {
+      adisyonApi.IptalNedenListesi().then(iptn => {
+        this.iptalnedenlist = iptn.deger
+      })
+      if (this.urundet.yildiz === '') {
+        this.$bvModal.hide('urunDetay')
+        this.$bvModal.show('iptalneden')
+      } else {
+        this.iptalEt(this.iptalId)
+      }
+    },
+
+    iptalEt(iptalId) {
+      if (this.urundet.yildiz === '') {
+        adisyonApi.AdsUrunSil(this.MasaId, this.AdisyonId, this.urundet.refSira, this.urundet.userId, iptalId).then(() => {
+          this.$bvModal.hide('iptalneden')
+          this.AdisyonGetir()
+          this.$toast({
+            component: ToastificationContent,
+            props: {
+              title: 'Ürün Sil',
+              text: 'Ürün Silme İşlemi Başarılı',
+              icon: 'CheckIcon',
+              variant: 'danger',
+            },
+          })
+        })
+      } else {
+        adisyonApi.AdsUrunSil(this.MasaId, this.AdisyonId, this.urundet.refSira, this.urundet.userId, 1).then(() => {
+          this.$bvModal.hide('iptalneden')
+          this.$bvModal.hide('urunDetay')
+          this.AdisyonGetir()
+          this.$toast({
+            component: ToastificationContent,
+            props: {
+              title: 'Ürün Sil',
+              text: 'Ürün Silme İşlemi Başarılı',
+              icon: 'CheckIcon',
+              variant: 'danger',
+            },
+          })
+        })
+      }
+    },
+
     AdisyonUrunEkle(katAd, katId) {
       const data = {
         adet: 1,
@@ -971,7 +1092,7 @@ export default {
         tarih: null,
         urunBirim: 'ADET',
         urunDurum: 0,
-        urunNotu: 0,
+        urunNotu: '',
         userId: this.kullaniciId(),
         yildiz: '*',
 
@@ -989,8 +1110,49 @@ export default {
         })
       })
     },
-    urunKaydet(urundetx) {
-      this.adisyondet.filter(a => a.stokId === urundetx.stokId)
+    AdisyonUrunGuncelle(urundetx) {
+      const data = {
+        adet: urundetx.adet,
+        birimFiyat: urundetx.birimFiyat,
+        cariId: urundetx.cariId,
+        iskOran: urundetx.iskOran,
+        iskTutar: urundetx.iskTutar,
+        masaId: urundetx.masaId,
+        masterId: urundetx.masterId,
+        miktarStr: urundetx.miktarStr,
+        modul: urundetx.modul,
+        mutfakId: urundetx.mutfakId,
+        porsiyon: this.urunPorsiyon,
+        refSira: urundetx.refSira,
+        rezervasyonId: urundetx.rezervasyonId,
+        saat: urundetx.saat,
+        satDurumId: urundetx.satDurumId,
+        satirTutar: urundetx.satirTutar,
+        satisDurum: urundetx.satisDurum,
+        stokAd: urundetx.stokAd,
+        stokId: urundetx.stokId,
+        subeId: urundetx.subeId,
+        tarih: urundetx.tarih,
+        urunBirim: urundetx.urunBirim,
+        urunDurum: urundetx.urunDurum,
+        urunNotu: this.urunNotuAciklama,
+        userId: urundetx.userId,
+        yildiz: urundetx.yildiz,
+
+      }
+      adisyonApi.AdsUrunGuncel(data).then(urngncl => {
+        this.urunlist = urngncl.deger
+        this.AdisyonGetir()
+        this.$toast({
+          component: ToastificationContent,
+          props: {
+            title: 'Ürün Güncelleme',
+            text: 'Ürün Güncelleme İşlemi Başarılı',
+            icon: 'CheckIcon',
+            variant: 'success',
+          },
+        })
+      })
     },
     adisyonDetay() {
       adisyonApi.getMasaAdisyon(this.MasaId).then(res => {

@@ -79,6 +79,35 @@ export function AdsUrunEkle(data) {
   })
 }
 
+export function AdsUrunGuncel(data) {
+  return request({
+    url: '/api/adisyon/AdsUrunGuncel',
+    method: 'post',
+    data,
+  })
+}
+
+export function AdsUrunSil(masaId, masterId, sira, userId, iptalId) {
+  return request({
+    url: `/api/adisyon/AdsUrunSil?masaId=${masaId}&masterId=${masterId}&sira=${sira}&userId=${userId}&iptalId=${iptalId}`,
+    method: 'get',
+  })
+}
+
+export function IptalNedenListesi() {
+  return request({
+    url: '/api/adisyon/IptalNedenListesi',
+    method: 'get',
+  })
+}
+
+export function UrunOzellik(stokId) {
+  return request({
+    url: `/api/adisyon/UrunOzellik?stokId=${stokId}`,
+    method: 'get',
+  })
+}
+
 export function MasaBosalt(masaId, adisyonId) {
   return request({
     url: `/api/adisyon/MasaBosalt?masaId=${masaId}&adisyonId=${adisyonId}`,
