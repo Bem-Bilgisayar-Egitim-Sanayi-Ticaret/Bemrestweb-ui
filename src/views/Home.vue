@@ -299,6 +299,7 @@
         </b-tabs>
       </div>
     </div>
+    <!-- Masa Açma Modal -->
     <b-modal
       id="modal-adisyonsec"
       ok-only
@@ -307,9 +308,7 @@
       centered
       title="Masa Adisyonları"
     >
-      <div
-        class=""
-      >
+      <div>
         <b-row>
           <b-col
             v-for="(adde,i2) in masaadistop"
@@ -321,24 +320,34 @@
             <div>
               <b-button
                 v-ripple.400="'rgba(113, 102, 240, 0.15)'"
-                variant="outline-secondary"
+                :variant="kilitVariant(adde.Kilitli)"
                 class="btn-block mb-1"
                 @click="setAdisyonId(adde.MasaId, adde.Id)"
               >
                 <b-row>
                   <b-col
-                    cols="1"
+                    cols="2"
                     class="mr-2"
-                  > <br>
+                  >
+                    <br>
                     <feather-icon
-                      icon="ExternalLinkIcon"
+                      v-if="!adde.Kilitli"
+                      icon="UnlockIcon"
+                      size="21"
+                      class="mr-50"
+                    />
+                    <feather-icon
+                      v-if="adde.Kilitli"
+                      icon="LockIcon"
+                      size="21"
                       class="mr-50"
                     />
                   </b-col>
-                  <b-col cols="10">
+                  <b-col cols="8">
                     <b-row> <h6 class="mr-1">
                       Adisyon Id:
-                    </h6>  {{ adde.Id }} </b-row>
+                    </h6>  {{ adde.Id }}
+                    </b-row>
                     <b-row> <h6 class="mr-1">
                       Masa Adı:
                     </h6> {{ adde.MasaAdi }} </b-row>
@@ -347,7 +356,11 @@
                     </h6> {{ Number(adde.AdisyonTutar).toLocaleString('tr-TR', {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
-                    }) }} TL</b-row>
+                    }) }} TL
+                    </b-row>
+                    <b-row v-if="adde.Kilitli">
+                      {{ adde.KilitDurum.UserAd }}
+                    </b-row>
                   </b-col>
                 </b-row>
               </b-button>
@@ -356,6 +369,7 @@
         </b-row>
       </div>
     </b-modal>
+    <!-- Kişi Sor -->
     <b-modal
       id="kisisor"
       ok-only
@@ -431,6 +445,7 @@ export default {
       mekanId: 0,
       adisyonId: 0,
       time: 0,
+      kilitli: 0,
     }
   },
   computed: {
@@ -442,6 +457,17 @@ export default {
         ADİSYON: 'secondary',
       }
       return Durum => statusColor[Durum]
+    },
+    kilitVariant() {
+      const kilitColor = {
+        true: 'outline-warning',
+        false: 'outline-success',
+        // '': 'danger',
+        // 0: 'success',
+        // 1: 'outline-danger',
+        // 2: 'primary',
+      }
+      return kilit => kilitColor[kilit]
     },
   },
   watch: {
@@ -504,23 +530,55 @@ export default {
     },
     yenile() {
       // eslint-disable-next-line no-unused-expressions
-      this.time = setTimeout(() => {
-        this.MasaListesi()
-      }, 5000)
+      // this.time = setTimeout(() => {
+      //   this.MasaListesi()
+      // }, 5000)
     },
     async masaDetay(masaIdb) {
       await adisyonApi.getMasaAdisyon(masaIdb).then(masadet => {
         this.masaadistop = masadet.deger
         if (this.masaadistop.length === 1) {
-          const aid = this.masaadistop['0'].Id
-          const cariIdb = this.masaadistop['0'].CariId
-          const kisib = this.masaadistop['0'].KisiSayisi
-          const durum = this.masaadistop['0'].Durum
-          this.$router.push({
-            name: 'masa-detay',
-            params: {
-              MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
-            },
+          adisyonApi.AdisyonKilitliMi(this.masaadistop['0'].Id).then(xx => {
+            if (xx.deger === false) {
+              const aid = this.masaadistop['0'].Id
+              const cariIdb = this.masaadistop['0'].CariId
+              const kisib = this.masaadistop['0'].KisiSayisi
+              const durum = this.masaadistop['0'].Durum
+              this.$router.push({
+                name: 'masa-detay',
+                params: {
+                  MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
+                },
+              })
+            } else {
+              // Adisyonu kilitleyen aktif kullancı ise masa açılsın
+              adisyonApi.AdisyonSahibi(this.masaadistop['0'].Id).then(ds => {
+                if (ds.deger.UserId !== this.kullaniciId()) {
+                  this.$toast({
+                    component: ToastificationContent,
+                    props: {
+                      title: 'Kilitli Masa',
+                      text: `Bu adisyon ${ds.deger.UserAd} kullancısı tarafından kilitlenmiştir.`,
+                      icon: 'LockIcon',
+                      variant: 'danger',
+                    },
+                  })
+                } else {
+                  adisyonApi.AdisyonKilitAc(this.masaadistop['0'].Id, this.kullaniciId()).then(() => {
+                    const aid = this.masaadistop['0'].Id
+                    const cariIdb = this.masaadistop['0'].CariId
+                    const kisib = this.masaadistop['0'].KisiSayisi
+                    const durum = this.masaadistop['0'].Durum
+                    this.$router.push({
+                      name: 'masa-detay',
+                      params: {
+                        MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
+                      },
+                    })
+                  })
+                }
+              })
+            }
           })
         } else if (this.masaadistop.length === 0) {
           if (this.masalistesi.filter(m => m.Id === masaIdb)['0'].Durum === 'BİRLEŞİK') {
@@ -542,6 +600,7 @@ export default {
             })
           } else {
           // yeni adisyon açılacak
+
             this.$bvModal.msgBoxConfirm('Yeni adisyon açılacak. Emin misiniz?', {
               title: 'Yeni Adisyon Aç',
               size: 'md',
@@ -610,7 +669,32 @@ export default {
       })
     },
     setAdisyonId(masaIdb, adisyonId) {
-      this.$router.push({ name: 'masa-detay', params: { MasaId: masaIdb, AdisyonId: adisyonId } })
+      adisyonApi.AdisyonKilitliMi(adisyonId).then(xx => {
+        if (xx.sonuc === false) {
+          this.$router.push({
+            name: 'masa-detay',
+            params: {
+              MasaId: masaIdb, AdisyonId: adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1, Durum: 0,
+            },
+          })
+        } else {
+          adisyonApi.AdisyonSahibi(adisyonId).then(ds => {
+            if (ds.deger.UserId !== this.kullaniciId()) {
+              this.$toast({
+                component: ToastificationContent,
+                props: {
+                  title: 'Kilitli Masa',
+                  text: `Bu adisyon ${ds.deger.UserAd} kullancısı tarafından kilitlenmiştir..`,
+                  icon: 'LockIcon',
+                  variant: 'danger',
+                },
+              })
+            } else {
+              adisyonApi.AdisyonKilitAc(adisyonId, this.kullaniciId()).then(() => {})
+            }
+          })
+        }
+      })
     },
     logout() {
       this.storeLogout()
@@ -630,6 +714,20 @@ export default {
       const ms = moment(sstm).fromNow()
       return ms
     },
+    // async statusKilit(adsNo) {
+    //   let retval = 0
+    //   await adisyonApi.AdisyonKilitliMi(adsNo).then(rex => {
+    //     const drm = rex.deger
+    //     if (rex.sonuc) {
+    //       if (drm.UserId === this.kullaniciId()) {
+    //         retval = 0
+    //       }
+    //       retval = 1
+    //     }
+    //   })
+    //   console.log(`Durum :${adsNo} - var : ${retval}  varyant: ${this.kilitVariant(retval)}`)
+    //   return `${retval}`
+    // },
   },
 }
 </script>

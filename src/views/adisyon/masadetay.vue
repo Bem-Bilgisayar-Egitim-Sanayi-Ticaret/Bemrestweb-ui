@@ -411,81 +411,54 @@
           no-resize
         />
       </b-col>
-      <!-- tutar adisyon kapat -->
-      <b-col
-        cols="12"
-        md="6"
-        class="bg-light"
-      >
-        <b-row class="pt-1">
-          <!-- <b-col
-            cols="6"
-            md="3"
-            class="mb-1"
-          >
-            <b-button
-              id="butonSon"
-              v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-              variant="success"
-              size="md"
-              block
-              style="margin-right: 0px; margin-left:6px"
-            >
-              Tutar Kapat
-            </b-button>
-          </b-col> -->
-          <!-- <b-col
-            cols="6"
-            md="3"
-            class="mb-1"
-          >
-            <b-button
-              id="butonSon"
-              v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-              variant="warning"
-              size="md"
-              block
-              style="margin-right: 3px; margin-left:0px"
-            >
-              Ürünleri Kapat
-            </b-button>
-          </b-col> -->
+      <b-col>
+        <b-row>
+          <!-- tutar adisyon kapat -->
           <b-col
-            cols="6"
-            md="6"
-            class="mb-1"
+            cols="12"
+            md="12"
+            class="bg-light"
           >
-            <b-button
-              id="butonSon"
-              v-ripple.400="'rgba(255, 159, 67, 0.15)'"
-              variant="success"
-              size="md"
-              block
-              style="margin-right: 0px; margin-left:6px"
-              @click="adisyonyaz()"
-            >
-              Adisyon Yazdır
-            </b-button>
-          </b-col>
-          <b-col
-            md="6"
-            cols="6"
-            class="mb-1"
-          >
-            <b-button
-              id="butonSon"
-              v-ripple.400="'rgba(255, 255, 255, 0.15)'"
-              variant="danger"
-              block
-              style="margin-right: 3px; margin-left:0px"
-              @click="cikis()"
-            >
-              Çıkış
-            </b-button>
+            <b-row class="pt-1">
+              <b-col
+                cols="6"
+                md="6"
+                class="mb-1"
+              >
+                <b-button
+                  id="butonSon"
+                  v-ripple.400="'rgba(255, 159, 67, 0.15)'"
+                  variant="success"
+                  size="md"
+                  block
+                  style="margin-right: 0px; margin-left:6px"
+                  @click="adisyonyaz()"
+                >
+                  Adisyon Yazdır
+                </b-button>
+              </b-col>
+              <b-col
+                md="6"
+                cols="6"
+                class="mb-1"
+              >
+                <b-button
+                  id="butonSon"
+                  v-ripple.400="'rgba(255, 255, 255, 0.15)'"
+                  variant="danger"
+                  block
+                  style="margin-right: 3px; margin-left:0px"
+                  @click="cikis()"
+                >
+                  Çıkış
+                </b-button>
+              </b-col>
+            </b-row>
           </b-col>
         </b-row>
       </b-col>
     </b-row>
+
     <!-- Masa Açık Başka Adisyonlar Modal -->
     <b-modal
       id="modal-primary"
@@ -865,6 +838,8 @@ export default {
           newVal.forEach(element => {
             this.toplamadisyon += element.satirTutar
           })
+        } else {
+          this.toplamadisyon = 0
         }
       },
       deep: true,
@@ -905,6 +880,7 @@ export default {
       await adisyonApi.getMasaAdisyon(this.MasaId).then(res => {
         this.adisyon = res.deger
         this.masaadisyon = this.adisyon.filter(a => a.Id === this.AdisyonId)['0']
+        adisyonApi.AdisyonKilitle(this.AdisyonId, this.kullaniciId())
       })
     },
 
@@ -1198,12 +1174,19 @@ export default {
             variant: 'success',
           },
         })
+        adisyonApi.AdisyonKilitAc(this.AdisyonId, this.kullaniciId())
         this.$router.push({ name: 'home' })
       })
     },
     async yeniAdisyonEkle() {
-      await adisyonApi.yeniAdisyonAc(this.MasaId, this.kullaniciSube(), this.CariId, this.kullaniciId(), this.KisiSayisi).then(() => {
+      await adisyonApi.yeniAdisyonAc(this.MasaId, this.kullaniciSube(), this.CariId, this.kullaniciId(), this.KisiSayisi).then(ads => {
+        const adsNew = ads.deger
+        this.AdisyonId = adsNew.adisyonId
+        console.log(adsNew)
+        console.log(this.masaadisyon)
+        console.log(this.AdisyonId)
         this.AdisyonGetir()
+        this.MasaAdisyonu()
       })
     },
     strToTime(tm) {
@@ -1215,12 +1198,15 @@ export default {
     },
     cikis() {
       if (this.adisyondet.length === 0) {
-        adisyonApi.MasaBosalt(this.MasaId, this.AdisyonId)
+        adisyonApi.MasaBosalt(this.MasaId, this.AdisyonId).then(() => {
+          adisyonApi.AdisyonKilitAc(this.AdisyonId, this.kullaniciId())
+        })
       } else {
         this.yazilacak = this.adisyondet.filter(x => x.yildiz === '*')
         if (this.yazilacak.length > 0) {
           adisyonApi.MutfakYazdir(this.AdisyonId, this.MasaId, this.kullaniciId())
         }
+        adisyonApi.AdisyonKilitAc(this.AdisyonId, this.kullaniciId())
       }
       this.$router.push({ name: 'home' })
     },

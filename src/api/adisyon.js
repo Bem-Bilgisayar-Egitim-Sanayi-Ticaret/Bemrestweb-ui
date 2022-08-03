@@ -162,3 +162,39 @@ export function AdisyonYazdir(adisyonId, masaId, userId) {
     method: 'get',
   })
 }
+
+export function AdisyonKilitliMi(adisyonId) {
+  return request({
+    url: `/api/adisyon/AdisyonKilitliMi?AdsNo=${adisyonId}`,
+    method: 'get',
+  })
+}
+
+export function AdisyonKilitle(AdsNo, UserId) {
+  return request({
+    url: `/api/adisyon/AdisyonKilitle?AdsNo=${AdsNo}&UserId=${UserId}`,
+    method: 'get',
+  })
+}
+
+export function AdisyonKilitAc(AdsNo, UserId) {
+  return request({
+    url: `/api/adisyon/AdisyonKilitAc?AdsNo=${AdsNo}&UserId=${UserId}`,
+    method: 'get',
+  })
+}
+// adisyon/AdisyonKilitAc?AdsNo=113&UserId=1
+
+export function KilitliAdisyonListesi() {
+  return request({
+    url: '/api/adisyon/KilitliAdisyonListesi',
+    method: 'get',
+  })
+}
+
+export function AdisyonSahibi(AdsNo) {
+  return request({
+    url: `/api/adisyon/AdisyonSahibi?AdsNo=${AdsNo}`,
+    method: 'get',
+  })
+}
