@@ -142,6 +142,7 @@
               variant="success"
               block
               :disabled="masaadisyon.AnaMasa"
+              style="height: 50px;"
               @click="yeniAdisyonEkle()"
             >
               Yeni Adisyon
@@ -157,6 +158,7 @@
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
               variant="primary"
               block
+              style="height: 50px;"
               @click="uydunMasalarDegisim()"
             >
               Masa Değiştir
@@ -173,6 +175,7 @@
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
               variant="danger"
               block
+              style="height: 50px;"
               @click="uygunMasalar()"
             >
               Masa Birleştir
@@ -182,6 +185,7 @@
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
               variant="danger"
               block
+              style="height: 50px;"
               @click="masaCoz()"
             >
               Masa Çöz
@@ -196,6 +200,7 @@
             <b-button
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
               variant="dark"
+              style="height: 50px;"
               block
             >
               Ürünleri Taşı
@@ -447,7 +452,7 @@
                   v-ripple.400="'rgba(255, 255, 255, 0.15)'"
                   variant="danger"
                   block
-                  style="margin-right: 3px; margin-left:0px"
+                  style="margin-right:6px; margin-left:0px;"
                   @click="cikis()"
                 >
                   Çıkış

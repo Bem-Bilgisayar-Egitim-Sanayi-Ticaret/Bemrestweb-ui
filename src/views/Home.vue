@@ -460,7 +460,7 @@ export default {
     },
     kilitVariant() {
       const kilitColor = {
-        true: 'outline-warning',
+        true: 'outline-danger',
         false: 'outline-success',
         // '': 'danger',
         // 0: 'success',
@@ -530,56 +530,53 @@ export default {
     },
     yenile() {
       // eslint-disable-next-line no-unused-expressions
-      // this.time = setTimeout(() => {
-      //   this.MasaListesi()
-      // }, 5000)
+      this.time = setTimeout(() => {
+        this.MasaListesi()
+      }, 5000)
     },
     async masaDetay(masaIdb) {
       await adisyonApi.getMasaAdisyon(masaIdb).then(masadet => {
         this.masaadistop = masadet.deger
         if (this.masaadistop.length === 1) {
-          adisyonApi.AdisyonKilitliMi(this.masaadistop['0'].Id).then(xx => {
-            if (xx.deger === false) {
-              const aid = this.masaadistop['0'].Id
-              const cariIdb = this.masaadistop['0'].CariId
-              const kisib = this.masaadistop['0'].KisiSayisi
-              const durum = this.masaadistop['0'].Durum
-              this.$router.push({
-                name: 'masa-detay',
-                params: {
-                  MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
+          if (this.masaadistop[0].Kilitli === false) {
+            const aid = this.masaadistop['0'].Id
+            const cariIdb = this.masaadistop['0'].CariId
+            const kisib = this.masaadistop['0'].KisiSayisi
+            const durum = this.masaadistop['0'].Durum
+            this.$router.push({
+              name: 'masa-detay',
+              params: {
+                MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
+              },
+            })
+          } else {
+            // Adisyonu kilitleyen aktif kullancı ise masa açılsın
+            // eslint-disable-next-line no-lonely-if
+            if (this.masaadistop[0].KilitDurum.UserId !== this.kullaniciId()) {
+              this.$toast({
+                component: ToastificationContent,
+                props: {
+                  title: 'Kilitli Masa',
+                  text: `Bu adisyon ${this.masaadistop[0].KilitDurum.UserAd} kullancısı tarafından kilitlenmiştir.`,
+                  icon: 'LockIcon',
+                  variant: 'danger',
                 },
               })
             } else {
-              // Adisyonu kilitleyen aktif kullancı ise masa açılsın
-              adisyonApi.AdisyonSahibi(this.masaadistop['0'].Id).then(ds => {
-                if (ds.deger.UserId !== this.kullaniciId()) {
-                  this.$toast({
-                    component: ToastificationContent,
-                    props: {
-                      title: 'Kilitli Masa',
-                      text: `Bu adisyon ${ds.deger.UserAd} kullancısı tarafından kilitlenmiştir.`,
-                      icon: 'LockIcon',
-                      variant: 'danger',
-                    },
-                  })
-                } else {
-                  adisyonApi.AdisyonKilitAc(this.masaadistop['0'].Id, this.kullaniciId()).then(() => {
-                    const aid = this.masaadistop['0'].Id
-                    const cariIdb = this.masaadistop['0'].CariId
-                    const kisib = this.masaadistop['0'].KisiSayisi
-                    const durum = this.masaadistop['0'].Durum
-                    this.$router.push({
-                      name: 'masa-detay',
-                      params: {
-                        MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
-                      },
-                    })
-                  })
-                }
+              adisyonApi.AdisyonKilitAc(this.masaadistop['0'].Id, this.kullaniciId()).then(() => {
+                const aid = this.masaadistop['0'].Id
+                const cariIdb = this.masaadistop['0'].CariId
+                const kisib = this.masaadistop['0'].KisiSayisi
+                const durum = this.masaadistop['0'].Durum
+                this.$router.push({
+                  name: 'masa-detay',
+                  params: {
+                    MasaId: masaIdb, AdisyonId: aid, CariId: cariIdb, KisiSayisi: kisib, Durum: durum,
+                  },
+                })
               })
             }
-          })
+          }
         } else if (this.masaadistop.length === 0) {
           if (this.masalistesi.filter(m => m.Id === masaIdb)['0'].Durum === 'BİRLEŞİK') {
             // Birleşik Masa Ana Masayı bul onun adisyonunu aç
@@ -704,7 +701,6 @@ export default {
     },
     strToTime(tm) {
       if (tm === undefined || tm === null) return tm
-      // const saatnow = new Date().toTimeString().substring(0, 5)
       let saat = ''
       saat = tm.substring(11, 16)
       return `${saat}`
@@ -714,20 +710,6 @@ export default {
       const ms = moment(sstm).fromNow()
       return ms
     },
-    // async statusKilit(adsNo) {
-    //   let retval = 0
-    //   await adisyonApi.AdisyonKilitliMi(adsNo).then(rex => {
-    //     const drm = rex.deger
-    //     if (rex.sonuc) {
-    //       if (drm.UserId === this.kullaniciId()) {
-    //         retval = 0
-    //       }
-    //       retval = 1
-    //     }
-    //   })
-    //   console.log(`Durum :${adsNo} - var : ${retval}  varyant: ${this.kilitVariant(retval)}`)
-    //   return `${retval}`
-    // },
   },
 }
 </script>
