@@ -366,10 +366,21 @@
             cols="3"
             md="3"
           >
-            <label class="float-right text-danger h6"> {{ Number(addet.satirTutar).toLocaleString('tr-TR', {
+            <label
+              v-if="addet.satDurumId==0"
+              class="float-right text-danger h6"
+            > {{ Number(addet.satirTutar).toLocaleString('tr-TR', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2
             }) }} TL </label>
+            <label
+              v-if="addet.satDurumId==2"
+              class="float-right text-danger h6"
+            > İKRAM </label>
+            <label
+              v-if="addet.satDurumId==1"
+              class="float-right text-danger h6"
+            > BEDELSİZ </label>
           </b-col>
           <b-col
             v-if="addet.urunNotu != ''"
@@ -597,6 +608,7 @@
           <b-button
             variant="primary"
             block
+            @click="UrunIkram()"
           >
             <feather-icon
               icon="SmileIcon"
@@ -891,7 +903,6 @@ export default {
         this.adisyon = res.deger
         // eslint-disable-next-line eqeqeq
         this.masaadisyon = res.deger.filter(a => a.Id == this.AdisyonId)['0']
-        console.log(this.masaadisyon)
         adisyonApi.AdisyonKilitle(this.AdisyonId, this.kullaniciId())
       })
     },
@@ -996,7 +1007,7 @@ export default {
     urunDetay(addet) {
       adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(resa => {
         // eslint-disable-next-line eqeqeq
-        this.urundet = resa.deger.filter(a => a.stokId == addet.stokId)['0']
+        this.urundet = resa.deger.filter(a => a.refSira == addet.refSira)['0']
         this.urunNotuAciklama = this.urundet.urunNotu
         this.urunPorsiyon = this.urundet.porsiyon
         this.urunOzellik(addet.stokId)
@@ -1023,7 +1034,15 @@ export default {
         this.iptalEt(this.iptalId)
       }
     },
-
+    UrunIkram() {
+      this.urundet.birimFiyat = 0
+      this.urundet.iskOran = 0
+      this.urundet.iskTutar = 0
+      this.urundet.satirTutar = 0
+      this.urundet.satDurumId = 2
+      this.AdisyonUrunGuncelle(this.urundet)
+      this.$bvModal.hide('urunDetay')
+    },
     iptalEt(iptalId) {
       if (this.urundet.yildiz === '') {
         adisyonApi.AdsUrunSil(this.MasaId, this.AdisyonId, this.urundet.refSira, this.urundet.userId, iptalId).then(() => {
@@ -1178,8 +1197,6 @@ export default {
       })
     },
     masaCoz() {
-      console.log(this.MasaId)
-      debugger
       adisyonApi.MasaCoz(this.MasaId).then(() => {
         this.$router.push({ name: 'home' })
       })
@@ -1200,11 +1217,13 @@ export default {
       })
     },
     async yeniAdisyonEkle() {
-      await adisyonApi.yeniAdisyonAc(this.MasaId, this.kullaniciSube(), this.CariId, this.kullaniciId(), this.KisiSayisi).then(ads => {
-        const adsNew = ads.deger
-        this.AdisyonId = adsNew.adisyonId
-        this.AdisyonGetir()
-        this.MasaAdisyonu()
+      await adisyonApi.AdisyonKilitAc(this.AdisyonId, this.kullaniciId()).then(() => {
+        adisyonApi.yeniAdisyonAc(this.MasaId, this.kullaniciSube(), this.CariId, this.kullaniciId(), this.KisiSayisi).then(ads => {
+          const adsNew = ads.deger
+          this.AdisyonId = adsNew.adisyonId
+          this.AdisyonGetir()
+          this.MasaAdisyonu()
+        })
       })
     },
     strToTime(tm) {

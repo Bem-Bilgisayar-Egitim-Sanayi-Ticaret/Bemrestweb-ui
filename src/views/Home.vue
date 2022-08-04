@@ -667,6 +667,7 @@ export default {
     },
     setAdisyonId(masaIdb, adisyonId) {
       adisyonApi.AdisyonKilitliMi(adisyonId).then(xx => {
+        debugger
         if (xx.sonuc === false) {
           this.$router.push({
             name: 'masa-detay',
@@ -676,7 +677,8 @@ export default {
           })
         } else {
           adisyonApi.AdisyonSahibi(adisyonId).then(ds => {
-            if (ds.deger.UserId !== this.kullaniciId()) {
+            // eslint-disable-next-line eqeqeq
+            if (ds.deger.UserId != this.kullaniciId()) {
               this.$toast({
                 component: ToastificationContent,
                 props: {
@@ -687,7 +689,16 @@ export default {
                 },
               })
             } else {
-              adisyonApi.AdisyonKilitAc(adisyonId, this.kullaniciId()).then(() => {})
+              adisyonApi.AdisyonKilitAc(adisyonId, this.kullaniciId()).then(rtval => {
+                if (rtval.sonuc) {
+                  this.$router.push({
+                    name: 'masa-detay',
+                    params: {
+                      MasaId: masaIdb, AdisyonId: adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1, Durum: 0,
+                    },
+                  })
+                }
+              })
             }
           })
         }
