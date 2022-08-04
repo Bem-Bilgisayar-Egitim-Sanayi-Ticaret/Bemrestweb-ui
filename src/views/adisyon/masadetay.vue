@@ -192,16 +192,19 @@
             </b-button>
           </b-col>
           <b-col
+            v-b-tooltip.hover.v-primary
             md="3"
             cols="6"
+            title="Çok Yakında!"
             class="border"
             style="padding-right: 0px; padding-left:0px"
           >
             <b-button
               v-ripple.400="'rgba(186, 191, 199, 0.15)'"
-              variant="dark"
+              variant="secondary"
               style="height: 50px;"
               block
+              disabled
             >
               Ürünleri Taşı
             </b-button>
@@ -409,7 +412,7 @@
       >
         <b-form-textarea
           id="textarea-no-resize"
-          v-model="adisyonNotu"
+          v-model="masaadisyon.AdisyonNotu"
           placeholder="Adisyon Notu"
           rows="3"
           class="border mr-1 mt-1"
@@ -428,7 +431,7 @@
               <b-col
                 cols="6"
                 md="6"
-                class="mb-1"
+                class="mb-1 pl-2"
               >
                 <b-button
                   id="butonSon"
@@ -436,7 +439,7 @@
                   variant="success"
                   size="md"
                   block
-                  style="margin-right: 0px; margin-left:6px"
+                  style="margin-right: 0px;"
                   @click="adisyonyaz()"
                 >
                   Adisyon Yazdır
@@ -445,14 +448,14 @@
               <b-col
                 md="6"
                 cols="6"
-                class="mb-1"
+                class="mb-1 pr-2"
               >
                 <b-button
                   id="butonSon"
                   v-ripple.400="'rgba(255, 255, 255, 0.15)'"
                   variant="danger"
                   block
-                  style="margin-right:6px; margin-left:0px;"
+                  style="margin-left:0px;"
                   @click="cikis()"
                 >
                   Çıkış
@@ -469,9 +472,9 @@
       id="modal-primary"
       ok-only
       ok-title="Accept"
-      modal-class="modal-primary"
+      modal-class="modal-warning"
       centered
-      title="Primary Modal"
+      title="Açık Adisyonlar"
     >
       <div
         class="ml-1 mt-1 mr-1"
@@ -745,7 +748,7 @@
 
 <script>
 import {
-  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, BButtonGroup, VBModal, BFormTextarea, VBToggle, BFormInput, BCollapse,
+  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, BButtonGroup, VBModal, BFormTextarea, VBToggle, BFormInput, BCollapse, VBTooltip,
 } from 'bootstrap-vue'
 // import AppCollapse from '@core/components/app-collapse/AppCollapse.vue'
 // import AppCollapseItem from '@core/components/app-collapse/AppCollapseItem.vue'
@@ -778,6 +781,7 @@ export default {
     Ripple,
     'b-modal': VBModal,
     'b-toggle': VBToggle,
+    'b-tooltip': VBTooltip,
   },
   data() {
     return {
@@ -791,7 +795,7 @@ export default {
       KisiSayisi: this.$route.params.KisiSayisi,
       Durum: this.$route.params.Durum,
       masalst: [],
-      masaadisyon: {},
+      masaadisyon: [],
       masaadisyonlar: [],
       adisyon: [],
       adisyonNotu: '',
@@ -851,6 +855,7 @@ export default {
     },
   },
   mounted() {
+    this.MasaAdisyonu()
     this.MekanListesi()
     this.MasaListesi()
     this.GetAnaKategori()
@@ -884,7 +889,9 @@ export default {
     async  MasaAdisyonu() {
       await adisyonApi.getMasaAdisyon(this.MasaId).then(res => {
         this.adisyon = res.deger
-        this.masaadisyon = this.adisyon.filter(a => a.Id === this.AdisyonId)['0']
+        // eslint-disable-next-line eqeqeq
+        this.masaadisyon = res.deger.filter(a => a.Id == this.AdisyonId)['0']
+        console.log(this.masaadisyon)
         adisyonApi.AdisyonKilitle(this.AdisyonId, this.kullaniciId())
       })
     },
@@ -988,8 +995,10 @@ export default {
     },
     urunDetay(addet) {
       adisyonApi.getAdisyonGetir(this.MasaId, this.AdisyonId).then(resa => {
-        this.urundet = resa.deger.filter(a => a.stokId === addet.stokId)['0']
+        // eslint-disable-next-line eqeqeq
+        this.urundet = resa.deger.filter(a => a.stokId == addet.stokId)['0']
         this.urunNotuAciklama = this.urundet.urunNotu
+        this.urunPorsiyon = this.urundet.porsiyon
         this.urunOzellik(addet.stokId)
       })
       this.$bvModal.show('urunDetay')
@@ -1168,6 +1177,13 @@ export default {
         this.$router.push({ name: 'home' })
       })
     },
+    masaCoz() {
+      console.log(this.MasaId)
+      debugger
+      adisyonApi.MasaCoz(this.MasaId).then(() => {
+        this.$router.push({ name: 'home' })
+      })
+    },
     masaDegistir(yMasaId) {
       adisyonApi.MasaDegistir(this.MasaId, this.AdisyonId, yMasaId).then(() => {
         this.$toast({
@@ -1187,9 +1203,6 @@ export default {
       await adisyonApi.yeniAdisyonAc(this.MasaId, this.kullaniciSube(), this.CariId, this.kullaniciId(), this.KisiSayisi).then(ads => {
         const adsNew = ads.deger
         this.AdisyonId = adsNew.adisyonId
-        console.log(adsNew)
-        console.log(this.masaadisyon)
-        console.log(this.AdisyonId)
         this.AdisyonGetir()
         this.MasaAdisyonu()
       })
@@ -1207,7 +1220,8 @@ export default {
           adisyonApi.AdisyonKilitAc(this.AdisyonId, this.kullaniciId())
         })
       } else {
-        this.yazilacak = this.adisyondet.filter(x => x.yildiz === '*')
+        // eslint-disable-next-line eqeqeq
+        this.yazilacak = this.adisyondet.filter(x => x.yildiz == '*')
         if (this.yazilacak.length > 0) {
           adisyonApi.MutfakYazdir(this.AdisyonId, this.MasaId, this.kullaniciId())
         }

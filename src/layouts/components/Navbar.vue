@@ -125,7 +125,7 @@ export default {
   },
   computed: {
     ...mapGetters({
-      adSoyad: 'auth/GET_ADSOYAD',
+      adSoyad: 'auth/GET_KULLANICIADI',
     }),
   },
   methods: {
