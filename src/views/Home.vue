@@ -299,7 +299,7 @@
         </b-tabs>
       </div>
     </div>
-    <!-- Masa Açma Modal -->
+    <!-- Adisyon Seçme Modal -->
     <b-modal
       id="modal-adisyonsec"
       ok-only
@@ -365,6 +365,20 @@
                 </b-row>
               </b-button>
             </div>
+          </b-col>
+          <b-col cols="12">
+            <b-button
+              v-ripple.400="'rgba(255, 255, 255, 0.15)'"
+              variant="warning"
+              block
+              @click="YeniAdsAc(masaadistop['0'].MasaId)"
+            >
+              <feather-icon
+                icon="PlusIcon"
+                class="mr-50"
+              />
+              <span class="align-middle">Yeni Adisyon Aç</span>
+            </b-button>
           </b-col>
         </b-row>
       </div>
@@ -664,6 +678,51 @@ export default {
           },
         })
       })
+    },
+    YeniAdsAc(masaIdb) {
+      this.$bvModal.hide('modal-adisyonsec')
+      this.$bvModal.msgBoxConfirm('Yeni adisyon açılacak. Emin misiniz?', {
+        title: 'Yeni Adisyon Aç',
+        size: 'md',
+        buttonSize: 'md',
+        okVariant: 'success',
+        okTitle: 'Evet',
+        cancelTitle: 'Hayır',
+        footerClass: 'p-2',
+        hideHeaderClose: true,
+        noCloseOnBackdrop: true,
+        centered: true,
+      })
+        .then(value => {
+          if (value) {
+            this.masaId = masaIdb
+            if (this.restoSetKisiSayisi() === '1') {
+              this.$bvModal.show('kisisor')
+            } else {
+              adisyonApi.yeniAdisyonAc(masaIdb, this.kullaniciSube(), this.kullaniciCari(), this.kullaniciId(), 1).then(valt => {
+                this.adisyonId = valt.deger.adisyonId
+                const durum = valt.deger.Durum
+                this.$toast({
+                  component: ToastificationContent,
+                  props: {
+                    title: 'Adisyon Açma',
+                    text: 'Adisyon Açıldı.',
+                    icon: 'CheckIcon',
+                    variant: 'success',
+                  },
+                })
+                this.$router.push({
+                  name: 'masa-detay',
+                  params: {
+                    MasaId: masaIdb, AdisyonId: this.adisyonId, CariId: this.kullaniciCari(), KisiSayisi: 1, durum,
+                  },
+                })
+              })
+            }
+          } else {
+            this.$bvModal.show('modal-adisyonsec')
+          }
+        })
     },
     setAdisyonId(masaIdb, adisyonId) {
       adisyonApi.AdisyonKilitliMi(adisyonId).then(xx => {

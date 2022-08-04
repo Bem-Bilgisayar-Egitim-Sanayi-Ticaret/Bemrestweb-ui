@@ -47,7 +47,7 @@
         </b-col>
       </b-row>
     </b-card>
-    <!-- row1 -->
+    <!-- Adisyon Açılış Saati / Masa Değiştir Birleştir Yeni Adisyon / Kategori Bilgileri / Ürün Gezgini / Ürün Detayları-->
     <b-row class="pr-1 pl-1">
       <!-- Adisyon Masa Ürün Gezgini  -->
       <b-col
@@ -353,6 +353,7 @@
           <b-col
             cols="2"
             md="2"
+            class="pr-0 pl-1"
           >
             <label class="text-left h6"> {{ addet.adet }} </label> x <label class="text-left h6"> {{ addet.porsiyon }} </label>
           </b-col>
@@ -534,7 +535,7 @@
           <label style="font-size: 12px"> {{ urundet.stokAd }} </label>
         </b-col>
         <b-col
-          cols="5"
+          cols="4"
         >
           <h6>
             Adet
@@ -555,20 +556,48 @@
               v-ripple.400="'rgba(113, 102, 240, 0.15)'"
               variant="outline-danger"
               size="sm"
-              @click="urundet.adet -=1"
+              @click="urundet.adet >= 2 ? urundet.adet -= 1 : urundet.adet = 1"
             >
               -
             </b-button>
           </b-button-group>
         </b-col>
-        <b-col cols="3">
+        <b-col
+          cols="4"
+        >
+          <h6>
+            Porsiyon
+          </h6>
+          {{ urundet.porsiyon }}
+          <b-button-group class="ml-2">
+            <b-button
+              v-model="urundet.porsiyon"
+              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+              variant="outline-success"
+              size="sm"
+              @click="urundet.porsiyon +=0.5"
+            >
+              +
+            </b-button>
+            <b-button
+              v-model="urundet.porsiyon"
+              v-ripple.400="'rgba(113, 102, 240, 0.15)'"
+              variant="outline-danger"
+              size="sm"
+              @click="urundet.porsiyon >= 1 ? urundet.porsiyon -= 0.5 : urundet.porsiyon = 0.5"
+            >
+              -
+            </b-button>
+          </b-button-group>
+        </b-col>
+        <!-- <b-col cols="3">
           <h6>Porsiyon</h6>
           <b-form-input
             v-model="urunPorsiyon"
             size="sm"
             class="border-primary"
           />
-        </b-col>
+        </b-col> -->
       </b-row>
       <b-row
         v-if="urunozellikleri.length != 0"
@@ -760,7 +789,7 @@
 
 <script>
 import {
-  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, BButtonGroup, VBModal, BFormTextarea, VBToggle, BFormInput, BCollapse, VBTooltip,
+  BCard, BImg, BRow, BCol, BAvatar, BDropdown, BDropdownItem, BButton, BButtonGroup, VBModal, BFormTextarea, VBToggle, BCollapse, VBTooltip,
 } from 'bootstrap-vue'
 // import AppCollapse from '@core/components/app-collapse/AppCollapse.vue'
 // import AppCollapseItem from '@core/components/app-collapse/AppCollapseItem.vue'
@@ -783,7 +812,6 @@ export default {
     BDropdownItem,
     BButtonGroup,
     BFormTextarea,
-    BFormInput,
     BCollapse,
     FeatherIcon,
     // AppCollapse,
@@ -1009,7 +1037,7 @@ export default {
         // eslint-disable-next-line eqeqeq
         this.urundet = resa.deger.filter(a => a.refSira == addet.refSira)['0']
         this.urunNotuAciklama = this.urundet.urunNotu
-        this.urunPorsiyon = this.urundet.porsiyon
+        // this.urunPorsiyon = this.urundet.porsiyon
         this.urunOzellik(addet.stokId)
       })
       this.$bvModal.show('urunDetay')
@@ -1131,7 +1159,7 @@ export default {
         miktarStr: urundetx.miktarStr,
         modul: urundetx.modul,
         mutfakId: urundetx.mutfakId,
-        porsiyon: this.urunPorsiyon,
+        porsiyon: urundetx.porsiyon,
         refSira: urundetx.refSira,
         rezervasyonId: urundetx.rezervasyonId,
         saat: urundetx.saat,

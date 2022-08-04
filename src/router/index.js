@@ -138,7 +138,7 @@ const router = new VueRouter({
     },
     // ADİSYON
     {
-      path: '/masa-detay/:MasaId,:AdisyonId,:CariId,:KisiSayisi,:Durum',
+      path: '/masa-detay/:MasaId,:AdisyonId,:CariId,:KisiSayisi',
       name: 'masa-detay',
       component: () => import('@/views/adisyon/masadetay.vue'),
       props: { },
