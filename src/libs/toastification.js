@@ -12,6 +12,7 @@ Vue.use(Toast, {
   closeOnClick: false,
   closeButton: false,
   icon: false,
-  timeout: 3000,
+  timeout: 1000,
+  position: 'top-right',
   transition: 'Vue-Toastification__fade',
 })
