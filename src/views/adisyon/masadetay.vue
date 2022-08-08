@@ -1007,6 +1007,9 @@ export default {
       await adisyonApi.getStokPanel1(kaAd, kaId, this.kullaniciSube()).then(reqs => {
         this.ikincigrup = reqs.deger
         this.birincigrup = kaAd
+        this.aktifseviye.G0 = kaAd
+        this.aktifseviye.G0Id = kaId
+        this.seviye = 1
         this.anagrup = this.ikincigrup
       })
     },

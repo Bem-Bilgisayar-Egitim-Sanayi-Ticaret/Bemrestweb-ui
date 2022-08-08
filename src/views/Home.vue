@@ -546,7 +546,7 @@ export default {
       // eslint-disable-next-line no-unused-expressions
       this.time = setTimeout(() => {
         this.MasaListesi()
-      }, 5000)
+      }, 3000)
     },
     async masaDetay(masaIdb) {
       await adisyonApi.getMasaAdisyon(masaIdb).then(masadet => {
@@ -775,8 +775,10 @@ export default {
       return `${saat}`
     },
     timeDiff(sstm) {
+      let tday = sstm
+      if (sstm === '1900-01-01T00:00:00') tday = new Date()
       moment.locale('tr')
-      const ms = moment(sstm).fromNow()
+      const ms = moment(tday).fromNow()
       return ms
     },
   },
