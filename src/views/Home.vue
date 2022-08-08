@@ -726,7 +726,6 @@ export default {
     },
     setAdisyonId(masaIdb, adisyonId) {
       adisyonApi.AdisyonKilitliMi(adisyonId).then(xx => {
-        debugger
         if (xx.sonuc === false) {
           this.$router.push({
             name: 'masa-detay',

@@ -910,6 +910,7 @@ export default {
       kullaniciId: 'auth/GET_KULLANICIID',
       kullaniciAdi: 'auth/GET_KULLANICIADI',
       kullaniciSube: 'auth/GET_KULLANICISUBE',
+      Kategori1: 'auth/GET_RESTOSETBASLANGICKATEGORI1',
     }),
     ...mapActions({
       login: 'auth/action_login',
@@ -994,7 +995,11 @@ export default {
     },
     async GetAnaKategori() {
       await adisyonApi.getStokPanel0(this.kullaniciSube()).then(req => {
-        this.anagrup = req.deger
+        if (this.Kategori1() === 'Tümü') {
+          this.anagrup = req.deger
+        } else {
+          this.GetIkinciKategori(req.deger['0'].Adi, req.deger['0'].Id)
+        }
       })
     },
     async GetIkinciKategori(kaAd, kaId) {
