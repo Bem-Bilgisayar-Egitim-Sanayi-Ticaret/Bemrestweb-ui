@@ -51,7 +51,7 @@
       style="background-color:white;"
     >
       <!-- tabs deneme  -->
-      <div class="ml-1 mr-1">
+      <div class="mr-1">
         <b-tabs
           fill
           pills
@@ -167,17 +167,17 @@
               </b-row>
               <b-row class="border-top mt-2">
                 <b-col
-                  cols="8"
+                  cols="9"
                   md="10"
-                  class="text-right text-primary text-wight-bold pr-0 pt-1 pb-1"
+                  class="text-right text-primary text-weight-bold pr-0 pt-1 pb-1"
                 >
                   Adisyonlar Toplamı:
                 </b-col>
                 <b-col
                   v-model="adisyontoplam"
-                  cols="4"
+                  cols="3"
                   md="2"
-                  class="text-danger pt-1 pb-1"
+                  class="text-danger text-right pl-0 pt-1 pb-1"
                 >
                   {{ Number(adisyontoplam).toLocaleString('tr-TR', {
                     minimumFractionDigits: 2,

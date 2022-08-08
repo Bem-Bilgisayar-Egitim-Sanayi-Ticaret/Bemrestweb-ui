@@ -353,13 +353,14 @@
           <b-col
             cols="2"
             md="2"
-            class="pr-0 pl-1"
+            class="pr-0 pl-2"
           >
             <label class="text-left h6"> {{ addet.adet }} </label> x <label class="text-left h6"> {{ addet.porsiyon }} </label>
           </b-col>
           <b-col
             cols="7"
             md="7"
+            style="padding-left: 10px"
           >
             <label class="text-center h6"> {{ addet.stokAd }} </label>
           </b-col>
@@ -575,7 +576,7 @@
               v-ripple.400="'rgba(113, 102, 240, 0.15)'"
               variant="outline-success"
               size="sm"
-              @click="urundet.porsiyon +=0.5"
+              @click="urundet.porsiyon += 0.5"
             >
               +
             </b-button>
@@ -1148,6 +1149,8 @@ export default {
             text: 'Ürün Ekleme İşlemi Başarılı',
             icon: 'CheckIcon',
             variant: 'success',
+            position: 'top-right',
+            timeout: 2000,
           },
         })
       })
@@ -1282,7 +1285,17 @@ export default {
       this.$router.push({ name: 'home' })
     },
     adisyonyaz() {
-      adisyonApi.AdisyonYazdir(this.AdisyonId, this.MasaId, this.kullaniciId())
+      adisyonApi.AdisyonYazdir(this.AdisyonId, this.MasaId, this.kullaniciId()).then(() => {
+        this.$toast({
+          component: ToastificationContent,
+          props: {
+            title: 'Adisyon Yazdırma',
+            text: 'Adisyon Yazdırma İşlemi Başarılı',
+            icon: 'PrinterIcon',
+            variant: 'success',
+          },
+        })
+      })
     },
     logout() {
       this.storeLogout()
